@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberSuraksha Admin Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050914; --card: #0f172a; --surface: #162038;
+      --border: rgba(148,163,184,0.2); --text: #f8fafc; --muted: #94a3b8;
+      --accent: #3b82f6; --danger: #ef4444; --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 18px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; margin-top: 18px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 18px; }
+    input, button { font: inherit; color: var(--text); }
+    .field { padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+    .btn { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .btn-primary { background: var(--accent); border: none; }
+    .btn-danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 style="margin:0;">CyberSuraksha Admin Portal</h1>
+        <div class="muted" style="font-size:14px;">Manage test attempts, delete entries, export CSV/JSON, and audit readiness.</div>
+      </div>
+      <a class="btn" href="./index.html">Back to Student Site</a>
+    </div>
+
+    <div class="card" id="gateCard">
+      <h2 style="margin:0 0 8px;">PIN Authentication</h2>
+      <p class="muted" style="margin:0 0 12px;">Default PIN is <strong>2027</strong>. Change <code>ADMIN_PIN</code> before the live 24-hour drive.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input class="field" id="pinInput" type="password" placeholder="Enter Admin PIN" />
+        <button class="btn btn-primary" id="loginBtn" type="button">Unlock Portal</button>
+      </div>
+    </div>
+
+    <div id="portalBody" style="display:none;">
+      <div class="kpis">
+        <div class="card" style="margin:0;"><div class="muted" style="font-size:12px;">TOTAL LOGS</div><div style="font-size:28px;font-weight:800;" id="kpiTotal">0</div></div>
+        <div class="card" style="margin:0;"><div class="muted" style="font-size:12px;">REMAINING TO 1,551</div><div style="font-size:28px;font-weight:800;" id="kpiLeft">1551</div></div>
+        <div class="card" style="margin:0;"><div class="muted" style="font-size:12px;">UNIQUE CITIES</div><div style="font-size:28px;font-weight:800;" id="kpiCities">0</div></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+          <input class="field" id="searchInput" placeholder="Search by ID, name, school, city..." style="min-width:260px;" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="exportCsv" type="button">Export CSV</button>
+            <button class="btn" id="exportJson" type="button">Backup JSON</button>
+            <label class="btn" style="cursor:pointer;">Import JSON <input id="importJson" type="file" accept="application/json" hidden /></label>
+            <button class="btn btn-danger" id="wipeAll" type="button">Delete All Test Data</button>
+          </div>
+        </div>
+
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Name</th><th>School</th><th>City</th><th>Timestamp</th><th>Action</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = "cybersuraksha_records_v1";
+    const ADMIN_PIN = "2027";
+
+    function loadRows() {
+      try { return JSON.parse(localStorage.getItem(DB_KEY) || "[]"); } catch { return []; }
+    }
+    function saveRows(list) {
+      localStorage.setItem(DB_KEY, JSON.stringify(list));
+      renderTable();
+    }
+
+    function renderTable() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase();
+      const all = loadRows();
+      const filtered = all.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+
+      document.getElementById("kpiTotal").textContent = all.length;
+      document.getElementById("kpiLeft").textContent = Math.max(0, 1551 - all.length);
+      document.getElementById("kpiCities").textContent = new Set(all.map(r => (r.city || "").trim()).filter(Boolean)).size;
+
+      document.getElementById("rows").innerHTML = filtered.length ? filtered.map(r => {
+        const realIdx = all.findIndex(x => x.code === r.code && x.ts === r.ts);
+        return `<tr>
+          <td>${r.code}</td>
+          <td>${r.name}</td>
+          <td>${r.school || "-"}</td>
+          <td>${r.city || "-"}</td>
+          <td>${r.ts || "-"}</td>
+          <td><button class="btn btn-danger" style="padding:6px 10px;font-size:12px;" onclick="delRow(${realIdx})">Delete</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="6" class="muted">No records found.</td></tr>`;
+    }
+
+    window.delRow = function(idx) {
+      if (idx < 0) return;
+      const list = loadRows();
+      list.splice(idx, 1);
+      saveRows(list);
+    };
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      if (document.getElementById("pinInput").value === ADMIN_PIN) {
+        document.getElementById("gateCard").style.display = "none";
+        document.getElementById("portalBody").style.display = "block";
+        renderTable();
+      } else {
+        alert("Incorrect PIN.");
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("wipeAll").addEventListener("click", () => {
+      if (confirm("Delete ALL stored test/attempt records?")) saveRows([]);
+    });
+
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      const list = loadRows();
+      const rows = [["Code", "Name", "School", "City", "Timestamp"], ...list.map(r => [r.code, r.name, r.school, r.city, r.ts])];
+      const csv = rows.map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "cybersuraksha-admin-logs.csv";
+      a.click();
+    });
+
+    document.getElementById("exportJson").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(loadRows(), null, 2)], { type: "application/json" }));
+      a.download = "cybersuraksha-backup.json";
+      a.click();
+    });
+
+    document.getElementById("importJson").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed)) return alert("Invalid JSON format.");
+        saveRows(parsed);
+      } catch {
+        alert("Could not read JSON file.");
+      }
+    });
+  </script>
+</body>
+</html>
