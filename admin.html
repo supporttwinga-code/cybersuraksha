@@ -3,163 +3,427 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CyberSuraksha Admin Portal</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>CyberSuraksha — Final Admin Control Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #050914; --card: #0f172a; --surface: #162038;
-      --border: rgba(148,163,184,0.2); --text: #f8fafc; --muted: #94a3b8;
-      --accent: #3b82f6; --danger: #ef4444; --ok: #10b981;
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+      background: #070d1a;
+      color: #f8fafc;
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 18px; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; margin-top: 18px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 18px; }
-    input, button { font: inherit; color: var(--text); }
-    .field { padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
-    .btn { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-    .btn-primary { background: var(--accent); border: none; }
-    .btn-danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
-    th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    .muted { color: var(--muted); }
+    .card {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 24px;
+    }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="top">
+<body class="min-h-screen p-4 sm:p-6">
+  <!-- PIN Lock Screen -->
+  <div id="lock-screen" class="min-h-[85vh] flex items-center justify-center">
+    <div class="card w-full max-w-md p-7 shadow-2xl space-y-5">
       <div>
-        <h1 style="margin:0;">CyberSuraksha Admin Portal</h1>
-        <div class="muted" style="font-size:14px;">Manage test attempts, delete entries, export CSV/JSON, and audit readiness.</div>
+        <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">CyberSuraksha Control</span>
+        <h1 class="text-2xl font-extrabold mt-1">Admin Panel Unlock</h1>
+        <p class="text-xs text-slate-400 mt-1">Default PIN: <code class="text-amber-300">2027</code> (login ke baad change kar sakte ho).</p>
       </div>
-      <a class="btn" href="./index.html">Back to Student Site</a>
-    </div>
-
-    <div class="card" id="gateCard">
-      <h2 style="margin:0 0 8px;">PIN Authentication</h2>
-      <p class="muted" style="margin:0 0 12px;">Default PIN is <strong>2027</strong>. Change <code>ADMIN_PIN</code> before the live 24-hour drive.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <input class="field" id="pinInput" type="password" placeholder="Enter Admin PIN" />
-        <button class="btn btn-primary" id="loginBtn" type="button">Unlock Portal</button>
-      </div>
-    </div>
-
-    <div id="portalBody" style="display:none;">
-      <div class="kpis">
-        <div class="card" style="margin:0;"><div class="muted" style="font-size:12px;">TOTAL LOGS</div><div style="font-size:28px;font-weight:800;" id="kpiTotal">0</div></div>
-        <div class="card" style="margin:0;"><div class="muted" style="font-size:12px;">REMAINING TO 1,551</div><div style="font-size:28px;font-weight:800;" id="kpiLeft">1551</div></div>
-        <div class="card" style="margin:0;"><div class="muted" style="font-size:12px;">UNIQUE CITIES</div><div style="font-size:28px;font-weight:800;" id="kpiCities">0</div></div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
-          <input class="field" id="searchInput" placeholder="Search by ID, name, school, city..." style="min-width:260px;" />
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn" id="exportCsv" type="button">Export CSV</button>
-            <button class="btn" id="exportJson" type="button">Backup JSON</button>
-            <label class="btn" style="cursor:pointer;">Import JSON <input id="importJson" type="file" accept="application/json" hidden /></label>
-            <button class="btn btn-danger" id="wipeAll" type="button">Delete All Test Data</button>
-          </div>
-        </div>
-
-        <div style="overflow:auto;">
-          <table>
-            <thead>
-              <tr><th>Code</th><th>Name</th><th>School</th><th>City</th><th>Timestamp</th><th>Action</th></tr>
-            </thead>
-            <tbody id="rows"></tbody>
-          </table>
-        </div>
-      </div>
+      <form id="pin-form" class="space-y-4">
+        <input id="pin-input" type="password" inputmode="numeric" required placeholder="Enter Admin PIN"
+          class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-400 outline-none text-sm" />
+        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm transition">
+          Unlock Control Panel
+        </button>
+      </form>
+      <p id="pin-error" class="text-xs text-rose-400 font-semibold hidden">Incorrect PIN. Try again.</p>
     </div>
   </div>
 
-  <script>
-    const DB_KEY = "cybersuraksha_records_v1";
-    const ADMIN_PIN = "2027";
+  <!-- Main Admin Dashboard -->
+  <div id="admin-app" class="hidden max-w-6xl mx-auto space-y-6">
+    <header class="card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">Master Controller</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold mt-1">CyberSuraksha Admin Panel</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Controls <code class="text-sky-300">index.html</code> via live storage &amp; BroadcastChannel sync</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="./index.html" target="_blank" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold transition">Open index.html</a>
+        <button onclick="copySyncSnippet()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold transition">Copy Sync JSON</button>
+        <button onclick="changePin()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold transition">Change PIN</button>
+        <button onclick="lockPanel()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-bold transition">Lock</button>
+      </div>
+    </header>
 
-    function loadRows() {
-      try { return JSON.parse(localStorage.getItem(DB_KEY) || "[]"); } catch { return []; }
+    <!-- KPI Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5">
+        <div class="text-xs text-slate-400 font-semibold">Verified Completions</div>
+        <div id="kpi-count" class="text-3xl font-extrabold text-emerald-400 mt-1 tabular-nums">0</div>
+        <div id="kpi-remaining" class="text-[11px] text-slate-400 mt-1">1,551 left for target</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs text-slate-400 font-semibold">Timer Status</div>
+        <div id="kpi-status" class="text-2xl font-extrabold text-amber-300 mt-1">PAUSED</div>
+        <div class="text-[11px] text-slate-400 mt-1">Video recording control</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs text-slate-400 font-semibold">Remaining Window</div>
+        <div id="kpi-clock" class="text-3xl font-extrabold text-white mt-1 tabular-nums">24:00:00</div>
+        <div class="text-[11px] text-slate-400 mt-1">Synced with index.html</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs text-slate-400 font-semibold">Target Progress</div>
+        <div id="kpi-pct" class="text-3xl font-extrabold text-sky-300 mt-1 tabular-nums">0%</div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-2">
+          <div id="kpi-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timer & Entries Controls -->
+    <section class="grid lg:grid-cols-2 gap-6">
+      <div class="card p-6 space-y-4">
+        <h2 class="text-lg font-extrabold text-amber-300">24-Hour Recording Timer Control</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Video recording shuru karte waqt <strong>Start Fresh 24h Now</strong> dabao. Agar clock 22h pe ho to <strong>Reset to 24:00:00 (Standby)</strong> se wapas full 24h set ho jayega.
+        </p>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="start24hFresh()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+            Start Fresh 24h Now
+          </button>
+          <button onclick="resumeTimer()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition">
+            Resume Timer
+          </button>
+          <button onclick="pauseTimer()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+            Pause / Hold
+          </button>
+          <button onclick="resetTimerTo24hStandby()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+            Reset to 24:00:00 (Standby)
+          </button>
+        </div>
+        <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
+          <label for="custom-hours" class="text-xs text-slate-300 font-semibold">Custom Hours:</label>
+          <input id="custom-hours" type="number" min="1" max="72" value="24"
+            class="w-24 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold" />
+          <button onclick="setCustomHoursAndStart()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold transition">
+            Set &amp; Start
+          </button>
+        </div>
+      </div>
+
+      <div class="card p-6 space-y-4">
+        <h2 class="text-lg font-extrabold text-rose-300">Entries, Backup &amp; Reset Controls</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Reset karne se pehle <strong>Backup JSON</strong> ya <strong>Export CSV</strong> download kar lo. Reset karte hi <code>index.html</code> ka counter 0 ho jayega.
+        </p>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="exportCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+            Export CSV
+          </button>
+          <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">
+            Backup JSON
+          </button>
+          <label class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer">
+            Restore JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button onclick="resetAllEntries()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs transition">
+            Reset All Entries (0)
+          </button>
+        </div>
+        <div class="text-[11px] text-slate-400 pt-3 border-t border-slate-800">
+          Same-origin hosting (e.g. GitHub Pages <code>/cybersuraksha/admin.html</code>) ke liye live control automatic hai. Alag domain ke liye <strong>Copy Sync JSON</strong> se state transfer karo.
+        </div>
+      </div>
+    </section>
+
+    <!-- Records Table -->
+    <section class="card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">Verified Participant Logs</h2>
+        <input id="search-input" oninput="renderTable()" type="text" placeholder="Search name, school, city, ID..."
+          class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs w-full sm:w-72 outline-none focus:border-emerald-400" />
+      </div>
+      <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">ID</th>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3">School / City</th>
+              <th class="px-4 py-3">Timestamp</th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 right-5 hidden bg-emerald-500 text-slate-950 font-extrabold text-xs px-4 py-3 rounded-xl shadow-xl"></div>
+
+  <script>
+    const TARGET_COUNT = 1551;
+    const LOG_KEY = 'cybersuraksha_evidence_logs_v2';
+    const WINDOW_KEY = 'cybersuraksha_window_end_v2';
+    const TIMER_STATE_KEY = 'cybersuraksha_timer_state_v2';
+    const PIN_KEY = 'cybersuraksha_admin_pin_v2';
+    const CHANNEL_NAME = 'cybersuraksha_live_control_v2';
+
+    const bus = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    function notify(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.classList.add('hidden'), 2600);
     }
-    function saveRows(list) {
-      localStorage.setItem(DB_KEY, JSON.stringify(list));
-      renderTable();
+
+    function broadcastSync(type, payload = {}) {
+      if (bus) bus.postMessage({ type, payload, at: Date.now() });
+    }
+
+    function getPin() {
+      return localStorage.getItem(PIN_KEY) || '2027';
+    }
+
+    document.getElementById('pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('pin-input').value.trim();
+      if (val === getPin()) {
+        sessionStorage.setItem('cs_admin_auth', '1');
+        document.getElementById('lock-screen').classList.add('hidden');
+        document.getElementById('admin-app').classList.remove('hidden');
+        refreshAll();
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    });
+
+    function lockPanel() {
+      sessionStorage.removeItem('cs_admin_auth');
+      location.reload();
+    }
+
+    function changePin() {
+      const next = prompt('Enter new 4+ digit Admin PIN:');
+      if (!next || next.trim().length < 4) return notify('PIN must be at least 4 characters.');
+      localStorage.setItem(PIN_KEY, next.trim());
+      notify('Admin PIN updated.');
+    }
+
+    function getLogs() {
+      try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch { return []; }
+    }
+
+    function setLogs(logs) {
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      broadcastSync('LOGS_UPDATED', { count: logs.length });
+      refreshAll();
+    }
+
+    function getTimerState() {
+      const fallbackMs = 24 * 60 * 60 * 1000;
+      try {
+        const raw = JSON.parse(localStorage.getItem(TIMER_STATE_KEY) || 'null');
+        if (raw && typeof raw.running === 'boolean') return raw;
+      } catch {}
+      const existingEnd = Number(localStorage.getItem(WINDOW_KEY) || 0);
+      if (existingEnd > Date.now()) {
+        return { running: true, endTime: existingEnd, remainingMs: existingEnd - Date.now() };
+      }
+      return { running: false, endTime: 0, remainingMs: fallbackMs };
+    }
+
+    function saveTimerState(state) {
+      localStorage.setItem(TIMER_STATE_KEY, JSON.stringify(state));
+      if (state.running && state.endTime) {
+        localStorage.setItem(WINDOW_KEY, String(state.endTime));
+      } else {
+        localStorage.setItem(WINDOW_KEY, 'PAUSED');
+      }
+      broadcastSync('TIMER_UPDATED', state);
+      renderTimerKpis();
+    }
+
+    function start24hFresh() {
+      const ms = 24 * 60 * 60 * 1000;
+      saveTimerState({ running: true, endTime: Date.now() + ms, remainingMs: ms });
+      notify('Fresh 24-hour recording timer STARTED.');
+    }
+
+    function resumeTimer() {
+      const st = getTimerState();
+      const rem = st.remainingMs > 0 ? st.remainingMs : 24 * 60 * 60 * 1000;
+      saveTimerState({ running: true, endTime: Date.now() + rem, remainingMs: rem });
+      notify('Timer RESUMED.');
+    }
+
+    function pauseTimer() {
+      const st = getTimerState();
+      const rem = st.running && st.endTime ? Math.max(0, st.endTime - Date.now()) : st.remainingMs;
+      saveTimerState({ running: false, endTime: 0, remainingMs: rem });
+      notify('Timer PAUSED / HELD.');
+    }
+
+    function resetTimerTo24hStandby() {
+      const ms = 24 * 60 * 60 * 1000;
+      saveTimerState({ running: false, endTime: 0, remainingMs: ms });
+      notify('Timer reset to 24:00:00 (Standby).');
+    }
+
+    function setCustomHoursAndStart() {
+      const hrs = Math.max(1, Math.min(72, Number(document.getElementById('custom-hours').value || 24)));
+      const ms = hrs * 60 * 60 * 1000;
+      saveTimerState({ running: true, endTime: Date.now() + ms, remainingMs: ms });
+      notify(`Timer set to ${hrs}h and STARTED.`);
+    }
+
+    function formatHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function renderTimerKpis() {
+      const st = getTimerState();
+      const rem = st.running && st.endTime ? Math.max(0, st.endTime - Date.now()) : st.remainingMs;
+      const statusEl = document.getElementById('kpi-status');
+      statusEl.textContent = st.running ? 'RUNNING' : 'PAUSED';
+      statusEl.className = `text-2xl font-extrabold mt-1 ${st.running ? 'text-emerald-400' : 'text-amber-300'}`;
+      document.getElementById('kpi-clock').textContent = formatHMS(rem);
+    }
+
+    function resetAllEntries() {
+      if (!confirm('Reset ALL verified entries to 0? Backup JSON/CSV pehle le lo.')) return;
+      setLogs([]);
+      notify('All entries reset to 0.');
+    }
+
+    function deleteEntry(id) {
+      const logs = getLogs().filter(x => x.id !== id);
+      setLogs(logs);
+      notify(`Deleted ${id}`);
+    }
+
+    function exportCSV() {
+      const logs = getLogs();
+      if (!logs.length) return notify('No logs to export.');
+      const header = ['Verification ID', 'Full Name', 'School/Org', 'City/State', 'Contact', 'Timestamp', 'ISO Timestamp', 'Score'];
+      const rows = logs.map(l => [l.id, l.name, l.school, l.city, l.contact, l.timestamp, l.iso, l.score]
+        .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      downloadFile(`CyberSuraksha_Logs_${new Date().toISOString().slice(0, 10)}.csv`, [header.join(','), ...rows].join('\n'), 'text/csv');
+      notify('CSV exported.');
+    }
+
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        timerState: getTimerState(),
+        logs: getLogs()
+      };
+      downloadFile(`CyberSuraksha_Backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      notify('JSON backup downloaded.');
+    }
+
+    function copySyncSnippet() {
+      const payload = JSON.stringify({
+        timerState: getTimerState(),
+        count: getLogs().length
+      });
+      navigator.clipboard?.writeText(payload).then(() => notify('Sync JSON copied.')).catch(() => notify('Clipboard blocked.'));
+    }
+
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (Array.isArray(parsed.logs)) {
+            localStorage.setItem(LOG_KEY, JSON.stringify(parsed.logs));
+            broadcastSync('LOGS_UPDATED', { count: parsed.logs.length });
+          }
+          if (parsed.timerState) {
+            saveTimerState(parsed.timerState);
+          }
+          refreshAll();
+          notify('Backup restored.');
+        } catch {
+          notify('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function renderTable() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase();
-      const all = loadRows();
-      const filtered = all.filter(r => JSON.stringify(r).toLowerCase().includes(q));
-
-      document.getElementById("kpiTotal").textContent = all.length;
-      document.getElementById("kpiLeft").textContent = Math.max(0, 1551 - all.length);
-      document.getElementById("kpiCities").textContent = new Set(all.map(r => (r.city || "").trim()).filter(Boolean)).size;
-
-      document.getElementById("rows").innerHTML = filtered.length ? filtered.map(r => {
-        const realIdx = all.findIndex(x => x.code === r.code && x.ts === r.ts);
-        return `<tr>
-          <td>${r.code}</td>
-          <td>${r.name}</td>
-          <td>${r.school || "-"}</td>
-          <td>${r.city || "-"}</td>
-          <td>${r.ts || "-"}</td>
-          <td><button class="btn btn-danger" style="padding:6px 10px;font-size:12px;" onclick="delRow(${realIdx})">Delete</button></td>
-        </tr>`;
-      }).join("") : `<tr><td colspan="6" class="muted">No records found.</td></tr>`;
+      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const logs = getLogs().slice().reverse().filter(l =>
+        !q || [l.id, l.name, l.school, l.city].some(v => String(v || '').toLowerCase().includes(q))
+      );
+      const tbody = document.getElementById('logs-tbody');
+      if (!logs.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No records found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map(l => `
+        <tr class="hover:bg-slate-900/60">
+          <td class="px-4 py-3 font-mono font-bold text-sky-300">${esc(l.id)}</td>
+          <td class="px-4 py-3 font-bold">${esc(l.name)}</td>
+          <td class="px-4 py-3 text-slate-300">${esc(l.school)} • ${esc(l.city)}</td>
+          <td class="px-4 py-3 text-slate-400 whitespace-nowrap">${esc(l.timestamp)}</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="deleteEntry('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-bold">Delete</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
-    window.delRow = function(idx) {
-      if (idx < 0) return;
-      const list = loadRows();
-      list.splice(idx, 1);
-      saveRows(list);
-    };
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
 
-    document.getElementById("loginBtn").addEventListener("click", () => {
-      if (document.getElementById("pinInput").value === ADMIN_PIN) {
-        document.getElementById("gateCard").style.display = "none";
-        document.getElementById("portalBody").style.display = "block";
-        renderTable();
-      } else {
-        alert("Incorrect PIN.");
-      }
-    });
+    function refreshAll() {
+      const count = getLogs().length;
+      const remaining = Math.max(0, TARGET_COUNT - count);
+      const pct = Math.min(100, Math.round((count / TARGET_COUNT) * 100));
+      document.getElementById('kpi-count').textContent = count;
+      document.getElementById('kpi-remaining').textContent = `${remaining.toLocaleString()} left for target`;
+      document.getElementById('kpi-pct').textContent = `${pct}%`;
+      document.getElementById('kpi-bar').style.width = `${pct}%`;
+      renderTimerKpis();
+      renderTable();
+    }
 
-    document.getElementById("searchInput").addEventListener("input", renderTable);
-    document.getElementById("wipeAll").addEventListener("click", () => {
-      if (confirm("Delete ALL stored test/attempt records?")) saveRows([]);
-    });
+    window.addEventListener('storage', refreshAll);
+    setInterval(renderTimerKpis, 1000);
 
-    document.getElementById("exportCsv").addEventListener("click", () => {
-      const list = loadRows();
-      const rows = [["Code", "Name", "School", "City", "Timestamp"], ...list.map(r => [r.code, r.name, r.school, r.city, r.ts])];
-      const csv = rows.map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = "cybersuraksha-admin-logs.csv";
-      a.click();
-    });
-
-    document.getElementById("exportJson").addEventListener("click", () => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(loadRows(), null, 2)], { type: "application/json" }));
-      a.download = "cybersuraksha-backup.json";
-      a.click();
-    });
-
-    document.getElementById("importJson").addEventListener("change", async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (!Array.isArray(parsed)) return alert("Invalid JSON format.");
-        saveRows(parsed);
-      } catch {
-        alert("Could not read JSON file.");
-      }
-    });
+    if (sessionStorage.getItem('cs_admin_auth') === '1') {
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('admin-app').classList.remove('hidden');
+      refreshAll();
+    }
   </script>
 </body>
 </html>
