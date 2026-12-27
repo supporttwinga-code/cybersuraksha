@@ -94,7 +94,7 @@
     .modal-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 99px; }
     .modal-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
 
-    /* Print Styling for Luxury Certificate */
+    /* Print Styling for Template Certificate */
     @media print {
       body * { visibility: hidden !important; }
       #certificate-print-area, #certificate-print-area * { visibility: visible !important; }
@@ -104,10 +104,15 @@
         width: 100% !important;
         height: auto !important;
         margin: 0 !important;
-        padding: 36px !important;
+        padding: 12px !important;
         box-shadow: none !important;
-        border: 10px double #0B1120 !important;
+        border: none !important;
         background: #ffffff !important;
+        border-radius: 0 !important;
+      }
+      #cert-template-canvas {
+        width: 100% !important;
+        height: auto !important;
         border-radius: 0 !important;
       }
       .no-print { display: none !important; }
@@ -358,102 +363,26 @@
           </form>
         </div>
 
-        <!-- Luxury Printable Certificate -->
+        <!-- Template-Backed Dynamic Certificate Output -->
         <div id="certificate-output" class="hidden mt-8 fade-up">
-          <div id="certificate-print-area" class="bg-white border-[8px] border-double border-navy rounded-3xl p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
-            <!-- Subtle Corner Ornaments -->
-            <div class="absolute top-4 left-4 w-10 h-10 border-t-2 border-l-2 border-royal/40 rounded-tl-lg pointer-events-none"></div>
-            <div class="absolute top-4 right-4 w-10 h-10 border-t-2 border-r-2 border-royal/40 rounded-tr-lg pointer-events-none"></div>
-            <div class="absolute bottom-4 left-4 w-10 h-10 border-b-2 border-l-2 border-royal/40 rounded-bl-lg pointer-events-none"></div>
-            <div class="absolute bottom-4 right-4 w-10 h-10 border-b-2 border-r-2 border-royal/40 rounded-br-lg pointer-events-none"></div>
-
-            <!-- Verified Pill -->
-            <div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full mb-4">
-              ✓ 100% Verified Completion
-            </div>
-
-            <!-- Official Inline SVG Crest / Seal -->
-            <div class="flex justify-center mb-3">
-              <svg class="w-16 h-16" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Official Seal">
-                <circle cx="40" cy="40" r="36" fill="#0B1120" stroke="#10B981" stroke-width="2.5"/>
-                <circle cx="40" cy="40" r="30" stroke="#93C5FD" stroke-width="1" stroke-dasharray="3 3"/>
-                <path d="M40 18L56 24.5V39C56 50.5 49.2 59.8 40 63C30.8 59.8 24 50.5 24 39V24.5L40 18Z" fill="#1E3A8A" stroke="#34D399" stroke-width="2"/>
-                <path d="M33 40.5L38 45.5L48 34.5" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-
-            <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-royal mb-1" data-i18n="certBrand">CyberSuraksha — Youth-Led Digital Safety Mission</p>
-            <h2 class="text-2xl sm:text-4xl font-extrabold text-navy tracking-tight" data-i18n="certMainTitle">Certificate of Completion</h2>
-            <p class="text-xs text-slate-500 mt-1.5 max-w-lg mx-auto" data-i18n="certSubTitle">Guinness World Record Attempt: Most Users to Take an Online Internet Safety Lesson in 24 Hours</p>
-
-            <div class="my-6 py-5 border-y border-slate-200 bg-slate-50/60 rounded-2xl">
-              <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500 font-bold" data-i18n="certPresentedTo">This is proudly presented to</p>
-              <div id="cert-name" class="text-2xl sm:text-4xl font-extrabold text-navy mt-2">Participant Name</div>
-              <div id="cert-school" class="text-sm sm:text-base font-semibold text-slate-600 mt-1">School / Organization • City, State</div>
-            </div>
-
-            <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed" data-i18n="certBodyText">
-              For successfully completing all 4 pre-approved cyber-safety modules (UPI Fraud Prevention, OTP & Phishing Defense, Social Media Privacy, and Strong Passwords / Helpline 1930) and passing every mandatory verification checkpoint.
+          <div id="certificate-print-area" class="bg-white border border-slate-200 rounded-3xl p-3 sm:p-5 shadow-2xl">
+            <canvas
+              id="cert-template-canvas"
+              width="1536"
+              height="1024"
+              class="w-full h-auto rounded-2xl block bg-slate-100"
+            ></canvas>
+            <p id="cert-template-status" class="text-[11px] text-slate-500 mt-2.5 text-center no-print">
+              Using <code class="font-mono text-navy">./certificate-template.png</code>
             </p>
-
-            <!-- Meta Grid + QR Style SVG -->
-            <div class="mt-6 flex flex-col sm:flex-row items-center gap-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left">
-              <!-- Verification QR SVG -->
-              <div class="bg-white p-2 rounded-xl border border-slate-200 shrink-0 shadow-sm" title="Verification Pattern">
-                <svg class="w-16 h-16" viewBox="0 0 64 64" fill="#0B1120" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="4" y="4" width="18" height="18" rx="2" fill="none" stroke="#0B1120" stroke-width="3"/>
-                  <rect x="9" y="9" width="8" height="8" rx="1"/>
-                  <rect x="42" y="4" width="18" height="18" rx="2" fill="none" stroke="#0B1120" stroke-width="3"/>
-                  <rect x="47" y="9" width="8" height="8" rx="1"/>
-                  <rect x="4" y="42" width="18" height="18" rx="2" fill="none" stroke="#0B1120" stroke-width="3"/>
-                  <rect x="9" y="47" width="8" height="8" rx="1"/>
-                  <rect x="28" y="6" width="4" height="4"/>
-                  <rect x="34" y="10" width="4" height="8"/>
-                  <rect x="28" y="18" width="4" height="8"/>
-                  <rect x="28" y="30" width="8" height="8" fill="#10B981"/>
-                  <rect x="6" y="28" width="8" height="4"/>
-                  <rect x="18" y="32" width="6" height="4"/>
-                  <rect x="42" y="28" width="6" height="4"/>
-                  <rect x="52" y="30" width="8" height="8"/>
-                  <rect x="28" y="44" width="4" height="6"/>
-                  <rect x="36" y="42" width="6" height="6"/>
-                  <rect x="48" y="44" width="12" height="4"/>
-                  <rect x="30" y="54" width="10" height="6"/>
-                  <rect x="46" y="52" width="6" height="8"/>
-                  <rect x="56" y="54" width="4" height="6"/>
-                </svg>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full text-xs">
-                <div>
-                  <span class="text-slate-400 font-bold block uppercase text-[10px]" data-i18n="certIdLabel">Verification ID</span>
-                  <span id="cert-id" class="font-extrabold text-royal font-mono text-sm">CS-2026-0001</span>
-                </div>
-                <div>
-                  <span class="text-slate-400 font-bold block uppercase text-[10px]" data-i18n="certDateLabel">Completed Timestamp</span>
-                  <span id="cert-timestamp" class="font-bold text-slate-700">—</span>
-                </div>
-                <div>
-                  <span class="text-slate-400 font-bold block uppercase text-[10px]" data-i18n="certScoreLabel">Assessment Score</span>
-                  <span class="font-extrabold text-emerald-700">100% (Verified)</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Signature Footer -->
-            <div class="mt-7 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200">
-              <div class="text-center sm:text-left">
-                <div class="font-serif italic text-xl font-bold text-navy">Suryansh Mishra</div>
-                <div class="text-[11px] font-semibold text-slate-500" data-i18n="certOrganizer">Lead Organizer — CyberSuraksha Mission</div>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="bg-navy text-white text-[10px] font-extrabold px-3 py-1.5 rounded-lg uppercase tracking-wider">Bihar, India</span>
-                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-3 py-1.5 rounded-lg uppercase tracking-wider">ISO Verified Log</span>
-              </div>
-            </div>
           </div>
 
           <!-- Certificate Action Buttons -->
           <div class="mt-5 flex flex-wrap gap-2.5 justify-center no-print">
+            <button onclick="downloadCertificatePng()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+              <i data-lucide="image-down" class="w-4 h-4"></i>
+              <span data-i18n="downloadPngBtn">Download PNG</span>
+            </button>
             <button onclick="window.print()" class="bg-navy hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center gap-2">
               <i data-lucide="printer" class="w-4 h-4"></i>
               <span data-i18n="printCertBtn">Print / Save as PDF</span>
@@ -654,15 +583,7 @@
         fieldCity: 'City / State *',
         fieldContact: 'Email / Phone (Optional)',
         generateCertBtn: 'Generate Verified Certificate',
-        certBrand: 'CyberSuraksha — Youth-Led Digital Safety Mission',
-        certMainTitle: 'Certificate of Completion',
-        certSubTitle: 'Guinness World Record Attempt: Most Users to Take an Online Internet Safety Lesson in 24 Hours',
-        certPresentedTo: 'This is proudly presented to',
-        certBodyText: 'For successfully completing all 4 pre-approved cyber-safety modules (UPI Fraud Prevention, OTP & Phishing Defense, Social Media Privacy, and Strong Passwords / Helpline 1930) and passing every mandatory verification checkpoint.',
-        certIdLabel: 'Verification ID',
-        certDateLabel: 'Completed Timestamp',
-        certScoreLabel: 'Assessment Score',
-        certOrganizer: 'Lead Organizer — CyberSuraksha Mission',
+        downloadPngBtn: 'Download PNG',
         printCertBtn: 'Print / Save as PDF',
         copyIdBtn: 'Copy ID',
         downloadProofBtn: 'Download Proof (.txt)',
@@ -735,15 +656,7 @@
         fieldCity: 'शहर / राज्य *',
         fieldContact: 'ईमेल / फ़ोन (वैकल्पिक)',
         generateCertBtn: 'सत्यापित प्रमाण पत्र बनाएं',
-        certBrand: 'साइबरसुरक्षा — युवा-नेतृत्व डिजिटल सुरक्षा मिशन',
-        certMainTitle: 'सफलतापूर्ण समापन प्रमाण पत्र',
-        certSubTitle: 'गिनीज वर्ल्ड रिकॉर्ड प्रयास: 24 घंटे में ऑनलाइन इंटरनेट सुरक्षा पाठ पूरा करने वाले सर्वाधिक उपयोगकर्ता',
-        certPresentedTo: 'यह गर्वपूर्वक प्रस्तुत किया जाता है',
-        certBodyText: 'सभी 4 पूर्व-स्वीकृत साइबर सुरक्षा मॉड्यूल (UPI धोखाधड़ी रोकथाम, OTP और फ़िशिंग सुरक्षा, सोशल मीडिया गोपनीयता, और मजबूत पासवर्ड / हेल्पलाइन 1930) को सफलतापूर्वक पूरा करने और सभी अनिवार्य चेकपॉइंट उत्तीर्ण करने के लिए।',
-        certIdLabel: 'सत्यापन आईडी',
-        certDateLabel: 'पूर्ण होने का समय',
-        certScoreLabel: 'मूल्यांकन स्कोर',
-        certOrganizer: 'मुख्य आयोजक — साइबरसुरक्षा मिशन',
+        downloadPngBtn: 'PNG डाउनलोड करें',
         printCertBtn: 'प्रिंट / PDF सहेजें',
         copyIdBtn: 'आईडी कॉपी करें',
         downloadProofBtn: 'प्रूफ डाउनलोड (.txt)',
@@ -923,11 +836,23 @@
     const LOG_KEY = 'cybersuraksha_evidence_logs_v2';
     const COOKIE_KEY = 'cybersuraksha_cookie_consent_v2';
     const WINDOW_KEY = 'cybersuraksha_window_end_v2';
+    const CERTIFICATE_TEMPLATE_SRC = './certificate-template.png';
+
+    // Coordinates matched to the 1536x1024 blank certificate template (QR omitted for now)
+    const CERT_LAYOUT = {
+      mainName: { x: 768, y: 392, maxWidth: 760, font: "italic 700 62px 'Georgia', serif", color: '#0b1938' },
+      stripName: { x: 212, y: 662, maxWidth: 235, font: "700 22px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
+      stripAffiliation: { x: 535, y: 662, maxWidth: 265, font: "600 20px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
+      stripId: { x: 862, y: 662, maxWidth: 240, font: "800 22px monospace", color: '#0f172a' },
+      stripDate: { x: 1245, y: 662, maxWidth: 360, font: "700 20px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
+      verifyBoxId: { x: 455, y: 848, maxWidth: 250, font: "800 22px monospace", color: '#0f172a' }
+    };
 
     let currentLang = 'en';
     let currentModuleIdx = 0;
     const completedModules = new Set();
     let lastCertData = null;
+    let cachedTemplateImg = null;
 
     function getLogs() {
       try {
@@ -1005,6 +930,7 @@
 
       renderTabs();
       renderModule();
+      if (lastCertData) renderCertificateCanvas(lastCertData);
       showToast(lang === 'en' ? 'Language switched to English' : 'भाषा हिंदी में बदल गई है');
     }
 
@@ -1173,9 +1099,84 @@
     }
 
     // ---------------------------------------------------------
-    // 8. Certificate Generation, Copy, Download & Share
+    // 8. Template-Backed Certificate Canvas, Copy, Download & Share
     // ---------------------------------------------------------
-    function generateCertificate(e) {
+    function loadTemplateImage() {
+      if (cachedTemplateImg) return Promise.resolve(cachedTemplateImg);
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          cachedTemplateImg = img;
+          resolve(img);
+        };
+        img.onerror = reject;
+        img.src = CERTIFICATE_TEMPLATE_SRC;
+      });
+    }
+
+    function drawSlot(ctx, text, slot, align = 'center') {
+      ctx.save();
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = slot.color;
+      ctx.font = slot.font;
+      ctx.fillText(text, slot.x, slot.y, slot.maxWidth);
+      ctx.restore();
+    }
+
+    async function renderCertificateCanvas(entry) {
+      const canvas = document.getElementById('cert-template-canvas');
+      const statusEl = document.getElementById('cert-template-status');
+      const ctx = canvas.getContext('2d');
+      const affiliation = `${entry.school} • ${entry.city}`;
+
+      try {
+        const bg = await loadTemplateImage();
+        canvas.width = bg.naturalWidth || 1536;
+        canvas.height = bg.naturalHeight || 1024;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
+
+        drawSlot(ctx, entry.name, CERT_LAYOUT.mainName, 'center');
+        drawSlot(ctx, entry.name, CERT_LAYOUT.stripName, 'center');
+        drawSlot(ctx, affiliation, CERT_LAYOUT.stripAffiliation, 'center');
+        drawSlot(ctx, entry.id, CERT_LAYOUT.stripId, 'center');
+        drawSlot(ctx, entry.timestamp, CERT_LAYOUT.stripDate, 'center');
+        drawSlot(ctx, entry.id, CERT_LAYOUT.verifyBoxId, 'center');
+
+        if (statusEl) {
+          statusEl.textContent = `Verified ID: ${entry.id} • Rendered on ./certificate-template.png`;
+        }
+      } catch {
+        // Fallback if certificate-template.png is missing locally or blocked
+        canvas.width = 1536;
+        canvas.height = 1024;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#0B1120';
+        ctx.lineWidth = 18;
+        ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0B1120';
+        ctx.font = '800 54px sans-serif';
+        ctx.fillText('CyberSuraksha — Certificate of Completion', canvas.width / 2, 220);
+        ctx.font = 'italic 700 72px Georgia, serif';
+        ctx.fillText(entry.name, canvas.width / 2, 430);
+        ctx.font = '600 32px sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.fillText(affiliation, canvas.width / 2, 520);
+        ctx.font = '700 28px monospace';
+        ctx.fillStyle = '#2563EB';
+        ctx.fillText(`ID: ${entry.id} • ${entry.timestamp}`, canvas.width / 2, 660);
+
+        if (statusEl) {
+          statusEl.textContent = 'certificate-template.png not found yet — showing fallback preview.';
+        }
+      }
+    }
+
+    async function generateCertificate(e) {
       e.preventDefault();
       const name = document.getElementById('input-name').value.trim();
       const school = document.getElementById('input-school').value.trim();
@@ -1206,15 +1207,28 @@
       saveLogs(logs);
       lastCertData = entry;
 
-      document.getElementById('cert-name').textContent = name;
-      document.getElementById('cert-school').textContent = `${school} • ${city}`;
-      document.getElementById('cert-id').textContent = id;
-      document.getElementById('cert-timestamp').textContent = readableTs;
+      await renderCertificateCanvas(entry);
 
       document.getElementById('certificate-output').classList.remove('hidden');
       document.getElementById('certificate-output').scrollIntoView({ behavior: 'smooth' });
       launchConfetti();
       showToast(`Verified ID ${id} created & logged!`);
+    }
+
+    function downloadCertificatePng() {
+      if (!lastCertData) return;
+      const canvas = document.getElementById('cert-template-canvas');
+      try {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `${lastCertData.id}_CyberSuraksha_Certificate.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Certificate PNG downloaded!');
+      } catch {
+        showToast('Use Print / Save as PDF on local file:// preview.');
+      }
     }
 
     function copyVerificationId() {
@@ -1279,6 +1293,7 @@
     function resetForNewParticipant() {
       currentModuleIdx = 0;
       completedModules.clear();
+      lastCertData = null;
       document.getElementById('cert-form').reset();
       document.getElementById('certificate-output').classList.add('hidden');
       document.getElementById('certificate-section').classList.add('hidden');
@@ -1550,4 +1565,3 @@
   </script>
 </body>
 </html>
-```
