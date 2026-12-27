@@ -143,6 +143,7 @@
         <a href="#lesson-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navLesson">Lesson</a>
         <button onclick="openDocModal('gwr')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navRules">GWR Rules</button>
         <button onclick="openDocModal('faqs')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navFaqs">FAQs</button>
+        <button onclick="openDocModal('verify')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navVerify">Verify ID</button>
         <button onclick="openDocModal('evidence')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navEvidence">Evidence Panel</button>
       </nav>
 
@@ -205,6 +206,10 @@
                 <i data-lucide="file-check-2" class="w-4 h-4 text-blue-300"></i>
                 <span data-i18n="heroRulesBtn">View GWR Rules</span>
               </button>
+              <button onclick="openDocModal('verify')" class="inline-flex items-center gap-2 bg-white/5 hover:bg-white/15 border border-white/15 text-emerald-200 font-semibold px-4 py-3.5 rounded-xl transition text-sm">
+                <i data-lucide="search-check" class="w-4 h-4 text-emerald-400"></i>
+                <span data-i18n="navVerify">Verify ID</span>
+              </button>
             </div>
 
             <!-- Trust Metrics Row -->
@@ -220,24 +225,24 @@
             <div class="glass-dark rounded-3xl p-6 shadow-2xl space-y-5">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span id="window-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                   <span class="text-xs font-extrabold uppercase tracking-wider text-blue-100" data-i18n="timerTitle">24-Hour Attempt Window</span>
                 </div>
-                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide" data-i18n="windowActive">LIVE WINDOW</span>
+                <span id="window-status-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide" data-i18n="windowActive">LIVE WINDOW</span>
               </div>
 
               <!-- Countdown Clock -->
               <div class="grid grid-cols-3 gap-3 text-center">
                 <div class="bg-navy/75 border border-white/10 rounded-2xl py-3.5 shadow-inner">
-                  <div id="timer-hours" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">23</div>
+                  <div id="timer-hours" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">24</div>
                   <div class="text-[11px] text-slate-400 font-semibold mt-0.5" data-i18n="hours">Hours</div>
                 </div>
                 <div class="bg-navy/75 border border-white/10 rounded-2xl py-3.5 shadow-inner">
-                  <div id="timer-minutes" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">59</div>
+                  <div id="timer-minutes" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">00</div>
                   <div class="text-[11px] text-slate-400 font-semibold mt-0.5" data-i18n="minutes">Minutes</div>
                 </div>
                 <div class="bg-navy/75 border border-white/10 rounded-2xl py-3.5 shadow-inner">
-                  <div id="timer-seconds" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tabular-nums">59</div>
+                  <div id="timer-seconds" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tabular-nums">00</div>
                   <div class="text-[11px] text-slate-400 font-semibold mt-0.5" data-i18n="seconds">Seconds</div>
                 </div>
               </div>
@@ -452,6 +457,7 @@
             <li><button onclick="openDocModal('about')" class="hover:text-emerald-400 transition" data-i18n="docAbout">About Mission</button></li>
             <li><button onclick="openDocModal('gwr')" class="hover:text-emerald-400 transition" data-i18n="docGwr">GWR Attempt Rules</button></li>
             <li><button onclick="openDocModal('faqs')" class="hover:text-emerald-400 transition" data-i18n="docFaqs">FAQs & Help</button></li>
+            <li><button onclick="openDocModal('verify')" class="hover:text-emerald-400 transition" data-i18n="navVerify">Verify ID</button></li>
             <li><button onclick="openDocModal('evidence')" class="hover:text-emerald-400 transition" data-i18n="docEvidence">Organizer Evidence Panel</button></li>
           </ul>
         </div>
@@ -480,9 +486,9 @@
       <i data-lucide="book-open" class="w-4 h-4 mb-0.5"></i>
       <span data-i18n="mobLesson">Lesson</span>
     </a>
-    <button onclick="openDocModal('faqs')" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-600 hover:bg-slate-100 text-[10px] font-bold">
-      <i data-lucide="help-circle" class="w-4 h-4 mb-0.5"></i>
-      <span>FAQs</span>
+    <button onclick="openDocModal('verify')" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-600 hover:bg-slate-100 text-[10px] font-bold">
+      <i data-lucide="search-check" class="w-4 h-4 mb-0.5"></i>
+      <span data-i18n="navVerify">Verify ID</span>
     </button>
     <button onclick="openDocModal('evidence')" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-600 hover:bg-slate-100 text-[10px] font-bold">
       <i data-lucide="award" class="w-4 h-4 mb-0.5"></i>
@@ -549,6 +555,7 @@
         navLesson: 'Lesson',
         navRules: 'GWR Rules',
         navFaqs: 'FAQs',
+        navVerify: 'Verify ID',
         navEvidence: 'Evidence Panel',
         startBtn: 'Start Lesson',
         heroBadge: 'Official Guinness World Record Attempt • Bihar, India',
@@ -561,6 +568,7 @@
         trustCert: 'Instant Verified Certificate',
         timerTitle: '24-Hour Attempt Window',
         windowActive: 'LIVE WINDOW',
+        windowPaused: 'STANDBY / PAUSED',
         hours: 'Hours',
         minutes: 'Minutes',
         seconds: 'Seconds',
@@ -622,6 +630,7 @@
         navLesson: 'पाठ',
         navRules: 'GWR नियम',
         navFaqs: 'FAQs',
+        navVerify: 'ID जांचें',
         navEvidence: 'साक्ष्य पैनल',
         startBtn: 'पाठ शुरू करें',
         heroBadge: 'आधिकारिक गिनीज वर्ल्ड रिकॉर्ड प्रयास • बिहार, भारत',
@@ -634,6 +643,7 @@
         trustCert: 'तुरंत सत्यापित प्रमाण पत्र',
         timerTitle: '24-घंटे की प्रयास अवधि',
         windowActive: 'लाइव अवधि',
+        windowPaused: 'स्टैंडबाय / रुका हुआ',
         hours: 'घंटे',
         minutes: 'मिनट',
         seconds: 'सेकंड',
@@ -836,6 +846,8 @@
     const LOG_KEY = 'cybersuraksha_evidence_logs_v2';
     const COOKIE_KEY = 'cybersuraksha_cookie_consent_v2';
     const WINDOW_KEY = 'cybersuraksha_window_end_v2';
+    const TIMER_STATE_KEY = 'cybersuraksha_timer_state_v2';
+    const PROGRESS_SESSION_KEY = 'cybersuraksha_lesson_progress_v2';
     const CERTIFICATE_TEMPLATE_SRC = './certificate-template.png';
 
     // Coordinates matched to the 1536x1024 blank certificate template (QR omitted for now)
@@ -853,6 +865,7 @@
     const completedModules = new Set();
     let lastCertData = null;
     let cachedTemplateImg = null;
+    const adminBus = ('BroadcastChannel' in window) ? new BroadcastChannel('cybersuraksha_live_control_v2') : null;
 
     function getLogs() {
       try {
@@ -876,6 +889,27 @@
       document.getElementById('hero-target-bar').style.width = `${pct}%`;
     }
 
+    function persistProgress() {
+      try {
+        sessionStorage.setItem(PROGRESS_SESSION_KEY, JSON.stringify({
+          idx: currentModuleIdx,
+          done: Array.from(completedModules)
+        }));
+      } catch {}
+    }
+
+    function restoreProgress() {
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(PROGRESS_SESSION_KEY) || 'null');
+        if (raw && Array.isArray(raw.done)) {
+          raw.done.forEach(id => completedModules.add(id));
+          if (typeof raw.idx === 'number' && raw.idx >= 0 && raw.idx < modules.length) {
+            currentModuleIdx = raw.idx;
+          }
+        }
+      } catch {}
+    }
+
     // ---------------------------------------------------------
     // 4. Toast Notification System
     // ---------------------------------------------------------
@@ -889,23 +923,78 @@
     }
 
     // ---------------------------------------------------------
-    // 5. 24-Hour Countdown Timer
+    // 5. 24-Hour Countdown Timer (Admin-Controlled Sync)
     // ---------------------------------------------------------
-    function initTimer() {
-      let endTime = Number(localStorage.getItem(WINDOW_KEY));
-      const now = Date.now();
-      if (!endTime || endTime <= now) {
-        endTime = now + 24 * 60 * 60 * 1000;
-        localStorage.setItem(WINDOW_KEY, String(endTime));
+    function renderTimerBadge(isRunning) {
+      const badge = document.getElementById('window-status-badge');
+      const dot = document.getElementById('window-dot');
+      const t = i18n[currentLang];
+      if (isRunning) {
+        badge.textContent = t.windowActive;
+        badge.className = 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+      } else {
+        badge.textContent = t.windowPaused;
+        badge.className = 'bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
       }
+    }
+
+    function initTimer() {
+      const fallbackMs = 24 * 60 * 60 * 1000;
       function tick() {
-        const diff = Math.max(0, endTime - Date.now());
-        document.getElementById('timer-hours').textContent = String(Math.floor(diff / 3600000)).padStart(2, '0');
-        document.getElementById('timer-minutes').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-        document.getElementById('timer-seconds').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        let raw = null;
+        try { raw = JSON.parse(localStorage.getItem(TIMER_STATE_KEY) || 'null'); } catch {}
+        let remainingMs = fallbackMs;
+        let isRunning = false;
+
+        if (raw && typeof raw.running === 'boolean') {
+          isRunning = raw.running;
+          remainingMs = raw.running && raw.endTime
+            ? Math.max(0, Number(raw.endTime) - Date.now())
+            : (typeof raw.remainingMs === 'number' ? raw.remainingMs : fallbackMs);
+        } else {
+          const legacyRaw = localStorage.getItem(WINDOW_KEY);
+          if (legacyRaw === 'PAUSED') {
+            isRunning = false;
+            remainingMs = fallbackMs;
+          } else {
+            const endTime = Number(legacyRaw || 0);
+            if (endTime > Date.now()) {
+              isRunning = true;
+              remainingMs = endTime - Date.now();
+            } else {
+              isRunning = false;
+              remainingMs = fallbackMs;
+            }
+          }
+        }
+
+        renderTimerBadge(isRunning);
+        document.getElementById('timer-hours').textContent = String(Math.floor(remainingMs / 3600000)).padStart(2, '0');
+        document.getElementById('timer-minutes').textContent = String(Math.floor((remainingMs % 3600000) / 60000)).padStart(2, '0');
+        document.getElementById('timer-seconds').textContent = String(Math.floor((remainingMs % 60000) / 1000)).padStart(2, '0');
       }
       tick();
       setInterval(tick, 1000);
+
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === LOG_KEY) updateLiveCounters();
+        if (ev.key === TIMER_STATE_KEY || ev.key === WINDOW_KEY) tick();
+      });
+
+      if (adminBus) {
+        adminBus.onmessage = (ev) => {
+          if (ev.data?.type === 'LOGS_UPDATED') {
+            updateLiveCounters();
+            showToast('Evidence log synced from Admin Panel.');
+          }
+          if (ev.data?.type === 'TIMER_UPDATED') {
+            tick();
+            showToast('24-hour timer synced from Admin Panel.');
+          }
+        };
+      }
     }
 
     // ---------------------------------------------------------
@@ -961,6 +1050,7 @@
     function selectModule(idx) {
       if (idx > 0 && !completedModules.has(modules[idx - 1].id)) return;
       currentModuleIdx = idx;
+      persistProgress();
       renderTabs();
       renderModule();
     }
@@ -970,6 +1060,7 @@
       const bar = document.getElementById('progress-bar');
       bar.style.width = `${pct}%`;
       if (pct === 100) bar.classList.add('progress-glow');
+      else bar.classList.remove('progress-glow');
       document.getElementById('progress-badge').textContent = `${pct}%`;
     }
 
@@ -1067,6 +1158,7 @@
       const fb = document.getElementById('quiz-feedback');
       if (optionIdx === m.answer) {
         completedModules.add(moduleId);
+        persistProgress();
         updateLessonProgress();
         renderTabs();
         renderModule();
@@ -1084,6 +1176,7 @@
     function goNextModule() {
       if (currentModuleIdx < modules.length - 1) {
         currentModuleIdx++;
+        persistProgress();
         renderTabs();
         renderModule();
         document.getElementById('lesson-section').scrollIntoView({ behavior: 'smooth' });
@@ -1149,7 +1242,6 @@
           statusEl.textContent = `Verified ID: ${entry.id} • Rendered on ./certificate-template.png`;
         }
       } catch {
-        // Fallback if certificate-template.png is missing locally or blocked
         canvas.width = 1536;
         canvas.height = 1024;
         ctx.fillStyle = '#ffffff';
@@ -1205,6 +1297,7 @@
       };
       logs.push(entry);
       saveLogs(logs);
+      if (adminBus) adminBus.postMessage({ type: 'LOGS_UPDATED', payload: { count: logs.length } });
       lastCertData = entry;
 
       await renderCertificateCanvas(entry);
@@ -1293,6 +1386,7 @@
     function resetForNewParticipant() {
       currentModuleIdx = 0;
       completedModules.clear();
+      persistProgress();
       lastCertData = null;
       document.getElementById('cert-form').reset();
       document.getElementById('certificate-output').classList.add('hidden');
@@ -1313,7 +1407,18 @@
       const subEl = document.getElementById('doc-modal-subtitle');
       const bodyEl = document.getElementById('doc-modal-body');
 
-      if (type === 'privacy') {
+      if (type === 'verify') {
+        titleEl.textContent = currentLang === 'en' ? 'Verify Certificate ID' : 'प्रमाण पत्र ID जांचें';
+        subEl.textContent = 'Check local browser evidence log';
+        bodyEl.innerHTML = `
+          <form onsubmit="lookupCertId(event)" class="flex gap-2">
+            <input id="verify-id-input" type="text" required placeholder="e.g., CS-2026-0001"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-royal outline-none text-sm font-mono uppercase" />
+            <button type="submit" class="bg-royal hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition">Verify</button>
+          </form>
+          <div id="verify-result" class="mt-4 text-xs text-slate-600">Enter a Verification ID to inspect its logged record.</div>
+        `;
+      } else if (type === 'privacy') {
         titleEl.textContent = currentLang === 'en' ? 'Privacy Policy' : 'गोपनीयता नीति (Privacy Policy)';
         subEl.textContent = 'Local-First Data Minimization • Student Safe';
         bodyEl.innerHTML = `
@@ -1462,6 +1567,27 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function lookupCertId(e) {
+      e.preventDefault();
+      const query = (document.getElementById('verify-id-input').value || '').trim().toUpperCase();
+      const match = getLogs().find(l => String(l.id || '').toUpperCase() === query);
+      const out = document.getElementById('verify-result');
+      if (!match) {
+        out.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 font-semibold">No record found for <code>${escapeHtml(query)}</code> in this browser log.</div>`;
+        return;
+      }
+      out.innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-xl p-4 space-y-1">
+          <div class="font-extrabold text-emerald-800">✓ Verified Record Found</div>
+          <div><strong>ID:</strong> <span class="font-mono">${escapeHtml(match.id)}</span></div>
+          <div><strong>Name:</strong> ${escapeHtml(match.name)}</div>
+          <div><strong>Affiliation:</strong> ${escapeHtml(match.school)} • ${escapeHtml(match.city)}</div>
+          <div><strong>Timestamp:</strong> ${escapeHtml(match.timestamp)}</div>
+          <div><strong>Score:</strong> ${escapeHtml(match.score || '100% (4/4 Modules)')}</div>
+        </div>
+      `;
+    }
+
     function closeDocModal() {
       document.getElementById('doc-modal').classList.add('hidden');
     }
@@ -1553,8 +1679,10 @@
     // 12. Initialize Everything
     // ---------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
+      restoreProgress();
       initTimer();
       updateLiveCounters();
+      updateLessonProgress();
       renderTabs();
       renderModule();
       if (!localStorage.getItem(COOKIE_KEY)) {
