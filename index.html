@@ -834,7 +834,7 @@
         pointsHi: ['“गलती से पैसे आ गए” वाले नकली SMS स्क्रीनशॉट पर भरोसा न करें।', 'अनजान Collect Request को तुरंत अस्वीकार करें।'],
         checkpoints: [
           {
-            level: 'core', // Q1 - Easy
+            level: 'core',
             qEn: 'A stranger sends a QR code and asks for your UPI PIN to send prize money. What do you do?',
             qHi: 'एक अजनबी QR कोड भेजकर इनाम के पैसे देने के लिए UPI PIN मांगता है। आप क्या करेंगे?',
             optsEn: ['Enter PIN quickly before the offer expires', 'Refuse immediately — entering a PIN only deducts money', 'Share your debit card photo instead'],
@@ -842,7 +842,7 @@
             answer: 1
           },
           {
-            level: 'core', // Q2 - Easy
+            level: 'core',
             qEn: 'Someone sends a random UPI Collect Request on your app without you buying anything. What is safest?',
             qHi: 'बिना कुछ खरीदे आपके ऐप पर अनजान UPI Collect Request आती है। सबसे सुरक्षित क्या है?',
             optsEn: ['Decline / Reject the request immediately', 'Approve it to see who sent it', 'Enter UPI PIN to cancel it'],
@@ -862,7 +862,7 @@
         pointsHi: ['लिंक की स्पेलिंग ध्यान से देखें: ठग <code>.xyz</code> या <code>.top</code> जैसे नकली डोमेन का उपयोग करते हैं।', 'जल्दबाज़ी या डर पैदा करना ठगों की चाल है — रुकें और जांचें।'],
         checkpoints: [
           {
-            level: 'medium', // Q3 - Medium
+            level: 'medium',
             qEn: 'You get an SMS “KYC expires in 2 hours” with a shortened link. Best action?',
             qHi: 'शॉर्ट लिंक के साथ “2 घंटे में KYC बंद” का SMS आता है। सही कदम?',
             optsEn: ['Click link and enter net-banking password', 'Ignore link & check KYC inside official bank app', 'Reply STOP with your account number'],
@@ -870,7 +870,7 @@
             answer: 1
           },
           {
-            level: 'medium', // Q4 - Medium
+            level: 'medium',
             qEn: 'An SMS says “Transaction OTP” for ₹0.00 to “activate card mandate”. What does this usually authorize?',
             qHi: 'SMS में “कार्ड मैंडेट चालू करने” के लिए ₹0.00 का OTP है। यह आमतौर पर क्या करता है?',
             optsEn: ['Recurring auto-debit / e-mandate setup', 'Account freeze protection', 'Free reward points'],
@@ -890,7 +890,7 @@
         pointsHi: ['प्रोफाइल प्राइवेसी को “My Contacts” / “Private” रखें।', 'नकली प्रोफाइल तुरंत रिपोर्ट करें और ब्लैकमेल करने वालों को पैसे न दें।'],
         checkpoints: [
           {
-            level: 'tough', // Q5 - Tough
+            level: 'tough',
             qEn: 'A caller tells you to install a screen-sharing/remote app to “fix failed NEFT”. Biggest risk?',
             qHi: 'कॉलर “NEFT ठीक करने” के लिए स्क्रीन-शेयरिंग ऐप इंस्टॉल करने को कहता है। सबसे बड़ा खतरा?',
             optsEn: ['Live capture of banking apps, SMS OTPs & PINs', 'Slightly slower battery', 'Auto-logout from Gmail'],
@@ -898,7 +898,7 @@
             answer: 0
           },
           {
-            level: 'tough', // Q6 - Tough
+            level: 'tough',
             qEn: 'A friend’s hacked account messages “Urgent medical emergency, send ₹8,000 to this new UPI.” Best verification?',
             qHi: 'दोस्त के हैक अकाउंट से “इमरजेंसी के लिए ₹8,000 भेजें” मैसेज आता है। सही जांच?',
             optsEn: ['Call the friend on their known voice number first', 'Pay half now and ask later', 'Reply asking for their PAN'],
@@ -918,7 +918,7 @@
         pointsHi: ['ठगी के बाद के पहले 2 घंटे (“गोल्डन आवर”) सबसे महत्वपूर्ण होते हैं।', '<strong>cybercrime.gov.in</strong> के लिए स्क्रीनशॉट संभाल कर रखें।'],
         checkpoints: [
           {
-            level: 'core', // Q7 - Easy
+            level: 'core',
             qEn: 'What is India’s official toll-free helpline number to report financial cyber fraud immediately?',
             qHi: 'वित्तीय साइबर धोखाधड़ी की तुरंत शिकायत के लिए भारत का आधिकारिक टोल-फ्री नंबर क्या है?',
             optsEn: ['1930', '1234', '9999'],
@@ -926,7 +926,7 @@
             answer: 0
           },
           {
-            level: 'core', // Q8 - Easy
+            level: 'core',
             qEn: 'Which website is India’s official portal for reporting cybercrime complaints online?',
             qHi: 'ऑनलाइन साइबर अपराध की शिकायत दर्ज करने के लिए भारत का आधिकारिक पोर्टल कौन सा है?',
             optsEn: ['cybercrime.gov.in', 'free-loans-india.xyz', 'upi-refund-help.top'],
@@ -969,8 +969,8 @@
     let currentLang = 'en';
     let currentModuleIdx = 0;
     const completedModules = new Set();
-    const solvedCheckpoints = {}; // { [moduleId]: Set(cpIdx) }
-    const wrongCheckpoint = {};   // { [`${moduleId}-${cpIdx}`]: true }
+    const solvedCheckpoints = {};
+    const wrongCheckpoint = {};
     let lastCertData = null;
     let cachedTemplateImg = null;
     const adminBus = ('BroadcastChannel' in window) ? new BroadcastChannel('cybersuraksha_live_control_v2') : null;
@@ -1113,7 +1113,7 @@
 
       if (adminBus) {
         adminBus.onmessage = (ev) => {
-          if (ev.data?.type === 'LOGS_UPDATED') { updateLiveCounters(); showToast('Evidence log synced from Admin Panel.'); }
+          if (ev.data?.type === 'LOGS_UPDATED') { updateLiveCounters(); renderBatchSection(); renderWorkshopWall(); showToast('Evidence log synced from Admin Panel.'); }
           if (ev.data?.type === 'TIMER_UPDATED') { tick(); showToast('24-hour timer synced from Admin Panel.'); }
         };
       }
@@ -1146,7 +1146,7 @@
     }
 
     // ---------------------------------------------------------
-    // 7. Modules & Checkpoints (8 Total: Easy → Medium → Tough → Easy)
+    // 7. Modules & Checkpoints
     // ---------------------------------------------------------
     function renderTabs() {
       const container = document.getElementById('module-tabs');
@@ -1376,6 +1376,9 @@
       const totalQ = getTotalCheckpointsCount();
       const entry = { id, name, school, city, contact: contact || '-', timestamp: readableTs, iso: now.toISOString(), score: `100% (${totalQ}/${totalQ} Checkpoints)` };
       logs.push(entry); saveLogs(logs);
+      if (window.cloudSync?.saveCertificate) {
+        window.cloudSync.saveCertificate(entry).catch(() => showToast('Saved locally; Firestore sync pending.'));
+      }
       if (adminBus) adminBus.postMessage({ type: 'LOGS_UPDATED', payload: { count: getTotalTrainedCount() } });
       lastCertData = entry;
 
@@ -1496,9 +1499,13 @@
 
       const batches = getBatches();
       const id = `BATCH-${String(batches.length + 1).padStart(4, '0')}`;
-      batches.push({ id, school, className, teacher, count, notes, timestamp: new Date().toLocaleString('en-IN') });
+      const batchEntry = { id, school, className, teacher, count, notes, timestamp: new Date().toLocaleString('en-IN') };
+      batches.push(batchEntry);
       saveBatches(batches);
       e.target.reset();
+      if (window.cloudSync?.saveBatch) {
+        window.cloudSync.saveBatch(batchEntry).catch(() => showToast('Saved locally; Firestore sync pending.'));
+      }
       if (adminBus) adminBus.postMessage({ type: 'LOGS_UPDATED', payload: { count: getTotalTrainedCount() } });
       showToast(`Batch saved (${id}) • +${count} trained`);
     }
@@ -1571,7 +1578,7 @@
       const file = document.getElementById('ws-file').files[0];
       const media = await readWorkshopFile(file);
       const ws = getWorkshops();
-      ws.push({
+      const entry = {
         id: `WS-${Date.now().toString(36).toUpperCase()}`,
         school: document.getElementById('ws-school').value.trim(),
         author: document.getElementById('ws-author').value.trim(),
@@ -1582,9 +1589,13 @@
         mediaData: media.mediaData,
         status: 'pending',
         timestamp: new Date().toLocaleDateString('en-IN')
-      });
+      };
+      ws.push(entry);
       saveWorkshops(ws);
       e.target.reset();
+      if (window.cloudSync?.saveWorkshop) {
+        window.cloudSync.saveWorkshop(entry).catch(() => showToast('Saved locally; Firestore sync pending.'));
+      }
       document.getElementById('moderation-queue-box').classList.remove('hidden');
       showToast('Submitted to Moderation Queue! Approve to publish.');
     }
@@ -1595,12 +1606,16 @@
 
     function approveWorkshop(id) {
       const ws = getWorkshops().map(w => w.id === id ? { ...w, status: 'approved' } : w);
-      saveWorkshops(ws); showToast('Workshop published on Live Wall!');
+      saveWorkshops(ws);
+      if (window.cloudSync?.setWorkshopStatus) window.cloudSync.setWorkshopStatus(id, 'approved').catch(() => {});
+      showToast('Workshop published on Live Wall!');
     }
 
     function rejectWorkshop(id) {
       const ws = getWorkshops().filter(w => w.id !== id);
-      saveWorkshops(ws); showToast('Workshop entry removed.');
+      saveWorkshops(ws);
+      if (window.cloudSync?.removeWorkshop) window.cloudSync.removeWorkshop(id).catch(() => {});
+      showToast('Workshop entry removed.');
     }
 
     function renderWorkshopCard(w, isPending) {
@@ -1637,7 +1652,7 @@
     }
 
     // ---------------------------------------------------------
-    // 10. Documentation, Verify ID & Evidence Panel (with Search)
+    // 10. Documentation, Verify ID & Evidence Panel
     // ---------------------------------------------------------
     function renderEvidenceRows(filterText = '') {
       const q = filterText.trim().toLowerCase();
@@ -1670,7 +1685,7 @@
       } else if (type === 'privacy') {
         titleEl.textContent = currentLang === 'en' ? 'Privacy Policy' : 'गोपनीयता नीति';
         subEl.textContent = 'Local-First Data Minimization • Student Safe';
-        bodyEl.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900"><strong>Zero Tracking Guarantee:</strong> No bank details, PINs, or OTPs are ever collected.</div><p>Completion logs and workshop proofs are stored locally in your browser until synced to a backend.</p>`;
+        bodyEl.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900"><strong>Zero Tracking Guarantee:</strong> No bank details, PINs, or OTPs are ever collected.</div><p>Completion logs and workshop proofs are stored locally in your browser and synced with Firebase Firestore when available.</p>`;
       } else if (type === 'terms') {
         titleEl.textContent = currentLang === 'en' ? 'Terms & Conditions' : 'नियम और शर्तें';
         subEl.textContent = 'GWR Attempt Eligibility & Honest Participation';
@@ -1803,6 +1818,81 @@
         setTimeout(() => document.getElementById('cookie-banner').classList.remove('hidden'), 1000);
       }
       if (window.lucide) lucide.createIcons();
+    });
+  </script>
+
+  <!-- Firebase Firestore Live Sync (Anonymous Auth + LocalStorage Cache) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCxkYqN4XejLKJPjdt5J9UTWnyQmg_0ozI",
+      authDomain: "cybersuraksha-85c49.firebaseapp.com",
+      projectId: "cybersuraksha-85c49",
+      storageBucket: "cybersuraksha-85c49.firebasestorage.app",
+      messagingSenderId: "513547889212",
+      appId: "1:513547889212:web:3615d98af9e45d542b3139",
+      measurementId: "G-FJ3B3VQ72T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const safeWorkshopDoc = (w) => {
+      const copy = { ...w };
+      if (copy.mediaType === 'video' && typeof copy.mediaData === 'string' && copy.mediaData.length > 500000) {
+        copy.mediaData = '';
+      }
+      return copy;
+    };
+
+    window.cloudSync = {
+      saveCertificate: (entry) => setDoc(doc(db, "certificates", entry.id), entry, { merge: true }),
+      saveBatch: (entry) => setDoc(doc(db, "batches", entry.id), entry, { merge: true }),
+      saveWorkshop: (entry) => setDoc(doc(db, "workshops", entry.id), safeWorkshopDoc(entry), { merge: true }),
+      setWorkshopStatus: (id, status) => setDoc(doc(db, "workshops", id), { status }, { merge: true }),
+      removeWorkshop: (id) => deleteDoc(doc(db, "workshops", id))
+    };
+
+    signInAnonymously(auth).catch(() => {});
+
+    onAuthStateChanged(auth, () => {
+      onSnapshot(collection(db, "certificates"), (snap) => {
+        const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (rows.length || snap.metadata.fromCache === false) {
+          localStorage.setItem("cybersuraksha_evidence_logs_v2", JSON.stringify(rows));
+          updateLiveCounters();
+          renderEvidenceRows(document.querySelector('#doc-modal input[type="text"]')?.value || '');
+        }
+      }, () => {});
+
+      onSnapshot(collection(db, "batches"), (snap) => {
+        const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (rows.length || snap.metadata.fromCache === false) {
+          localStorage.setItem("cybersuraksha_batch_logs_v2", JSON.stringify(rows));
+          renderBatchSection();
+          updateLiveCounters();
+        }
+      }, () => {});
+
+      onSnapshot(collection(db, "workshops"), (snap) => {
+        const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (rows.length || snap.metadata.fromCache === false) {
+          localStorage.setItem("cybersuraksha_workshops_v2", JSON.stringify(rows));
+          renderWorkshopWall();
+        }
+      }, () => {});
+
+      onSnapshot(doc(db, "config", "gwr_timer"), (snap) => {
+        if (!snap.exists()) return;
+        const t = snap.data();
+        localStorage.setItem("cybersuraksha_timer_state_v2", JSON.stringify(t));
+        localStorage.setItem("cybersuraksha_window_end_v2", t.running ? String(t.endTime) : "PAUSED");
+        window.dispatchEvent(new StorageEvent("storage", { key: "cybersuraksha_timer_state_v2" }));
+      }, () => {});
     });
   </script>
 </body>
