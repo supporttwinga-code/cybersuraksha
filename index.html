@@ -467,18 +467,18 @@
       </div>
     </section>
 
-    <!-- Add Yours Workshop Wall -->
+    <!-- Add Yours Workshop Wall (Public View: Submit + Approved Live Wall Only) -->
     <section id="workshop-wall-section" class="max-w-4xl mx-auto px-4 sm:px-6 pb-12 no-print">
       <div class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-royal" data-i18n="wallEyebrow">Community Proof</span>
             <h2 class="text-lg sm:text-xl font-extrabold text-navy" data-i18n="wallTitle">Add Yours — Workshop Photos &amp; Videos</h2>
-            <p class="text-xs text-slate-600 mt-0.5" data-i18n="wallDesc">Teachers and students can upload workshop photos/videos (or YouTube/Drive links). Pending items require approval before going live.</p>
+            <p class="text-xs text-slate-600 mt-0.5" data-i18n="wallDesc">Teachers and students can upload workshop photos/videos (or YouTube/Drive links). Submissions are reviewed by an admin before going live.</p>
           </div>
-          <button onclick="toggleModerationQueue()" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-            Moderation (<span id="pending-ws-count">0</span>)
-          </button>
+          <span class="bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold px-3 py-1.5 rounded-xl">
+            Admin-Moderated Wall
+          </span>
         </div>
 
         <form id="workshop-form" onsubmit="submitWorkshopProof(event)" class="grid sm:grid-cols-2 gap-3.5 bg-slate-50 border border-slate-200 rounded-2xl p-4">
@@ -492,17 +492,9 @@
           </div>
           <textarea id="ws-caption" required placeholder="Short workshop summary (what was taught, student feedback)..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal min-h-[72px]"></textarea>
           <div class="sm:col-span-2">
-            <button type="submit" class="bg-royal hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">Submit for Approval</button>
+            <button type="submit" class="bg-royal hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">Submit for Admin Approval</button>
           </div>
         </form>
-
-        <div id="moderation-queue-box" class="hidden border-2 border-amber-300 bg-amber-50/50 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Pending Approval Queue</h3>
-            <span class="text-[11px] text-amber-800">Approve to publish on Live Wall</span>
-          </div>
-          <div id="pending-workshops-grid" class="grid sm:grid-cols-2 gap-4"></div>
-        </div>
 
         <div>
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Approved Live Workshops</h3>
@@ -687,7 +679,7 @@
         batchDesc: 'Log teacher-assisted classroom completions with a verifiable BATCH ID and export CSV/JSON proof.',
         wallEyebrow: 'Community Proof',
         wallTitle: 'Add Yours — Workshop Photos & Videos',
-        wallDesc: 'Teachers and students can upload workshop photos/videos (or YouTube/Drive links). Pending items require approval before going live.',
+        wallDesc: 'Teachers and students can upload workshop photos/videos (or YouTube/Drive links). Submissions are reviewed by an admin before going live.',
         certUnlockedTitle: 'Congratulations! 100% Lesson Completed',
         certUnlockedDesc: 'You passed all 8 progressive checkpoints (Easy → Medium → Tough → Easy). Enter your details below to generate your official verifiable certificate.',
         fieldName: 'Full Name *',
@@ -774,7 +766,7 @@
         batchDesc: 'शिक्षक की सहायता से बैच पूर्णता दर्ज करें, BATCH ID पाएं और CSV/JSON प्रूफ डाउनलोड करें।',
         wallEyebrow: 'कम्युनिटी प्रूफ',
         wallTitle: 'ऐड योर्स — वर्कशॉप फ़ोटो और वीडियो',
-        wallDesc: 'शिक्षक और छात्र वर्कशॉप फ़ोटो/वीडियो (या YouTube/Drive लिंक) अपलोड कर सकते हैं। स्वीकृति के बाद वॉल पर दिखेंगे।',
+        wallDesc: 'शिक्षक और छात्र वर्कशॉप फ़ोटो/वीडियो (या YouTube/Drive लिंक) अपलोड कर सकते हैं। एडमिन की स्वीकृति के बाद लाइव वॉल पर दिखेंगे।',
         certUnlockedTitle: 'बधाई हो! 100% पाठ सफलतापूर्वक पूर्ण',
         certUnlockedDesc: 'आपने सभी 8 चेकपॉइंट पास कर लिए हैं। प्रमाण पत्र बनाने के लिए विवरण भरें।',
         fieldName: 'पूरा नाम *',
@@ -1596,59 +1588,35 @@
       if (window.cloudSync?.saveWorkshop) {
         window.cloudSync.saveWorkshop(entry).catch(() => showToast('Saved locally; Firestore sync pending.'));
       }
-      document.getElementById('moderation-queue-box').classList.remove('hidden');
-      showToast('Submitted to Moderation Queue! Approve to publish.');
+      showToast('Submitted! Admin will review & approve it on admin.html.');
     }
 
-    function toggleModerationQueue() {
-      document.getElementById('moderation-queue-box').classList.toggle('hidden');
-    }
-
-    function approveWorkshop(id) {
-      const ws = getWorkshops().map(w => w.id === id ? { ...w, status: 'approved' } : w);
-      saveWorkshops(ws);
-      if (window.cloudSync?.setWorkshopStatus) window.cloudSync.setWorkshopStatus(id, 'approved').catch(() => {});
-      showToast('Workshop published on Live Wall!');
-    }
-
-    function rejectWorkshop(id) {
-      const ws = getWorkshops().filter(w => w.id !== id);
-      saveWorkshops(ws);
-      if (window.cloudSync?.removeWorkshop) window.cloudSync.removeWorkshop(id).catch(() => {});
-      showToast('Workshop entry removed.');
-    }
-
-    function renderWorkshopCard(w, isPending) {
+    function renderApprovedWorkshopCard(w) {
       const media = w.mediaType === 'image' && w.mediaData
         ? `<img src="${w.mediaData}" alt="Workshop proof" class="w-full h-44 object-cover rounded-xl mt-2.5 border border-slate-200" />`
         : (w.mediaType === 'video' && w.mediaData
           ? `<video src="${w.mediaData}" controls playsinline class="w-full h-44 object-cover rounded-xl mt-2.5 border border-slate-200 bg-black"></video>`
           : '');
       const link = w.videoLink ? `<a href="${escapeHtml(w.videoLink)}" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-royal hover:underline">Watch External Video ↗</a>` : '';
-      const actions = isPending
-        ? `<div class="flex gap-2 mt-3"><button onclick="approveWorkshop('${w.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Approve</button><button onclick="rejectWorkshop('${w.id}')" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-lg">Reject</button></div>`
-        : '';
       return `
         <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${isPending ? 'Pending' : 'Verified'}</span>
+            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Verified</span>
             <span class="text-[11px] text-slate-400">${escapeHtml(w.timestamp || '')}</span>
           </div>
           <h4 class="font-extrabold text-navy text-sm mt-2">${escapeHtml(w.school)}</h4>
           <p class="text-[11px] text-slate-500">By ${escapeHtml(w.author)} • ~${w.students || 0} participants</p>
           <p class="text-xs text-slate-700 mt-2 leading-relaxed">${escapeHtml(w.caption)}</p>
-          ${media}${link}${actions}
+          ${media}${link}
         </div>
       `;
     }
 
     function renderWorkshopWall() {
-      const ws = getWorkshops();
-      const pending = ws.filter(w => w.status === 'pending');
-      const approved = ws.filter(w => w.status === 'approved');
-      document.getElementById('pending-ws-count').textContent = pending.length;
-      document.getElementById('pending-workshops-grid').innerHTML = pending.length ? pending.slice().reverse().map(w => renderWorkshopCard(w, true)).join('') : '<p class="text-xs text-slate-500">No pending submissions.</p>';
-      document.getElementById('approved-workshops-grid').innerHTML = approved.length ? approved.slice().reverse().map(w => renderWorkshopCard(w, false)).join('') : '<p class="text-xs text-slate-400">No approved workshops yet.</p>';
+      const approved = getWorkshops().filter(w => w.status === 'approved');
+      document.getElementById('approved-workshops-grid').innerHTML = approved.length
+        ? approved.slice().reverse().map(w => renderApprovedWorkshopCard(w)).join('')
+        : '<p class="text-xs text-slate-400">No approved workshops yet.</p>';
     }
 
     // ---------------------------------------------------------
@@ -1717,7 +1685,6 @@
             <div class="flex flex-wrap gap-2">
               <button onclick="exportCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Export Individual CSV</button>
               <button onclick="exportBatchCSV()" class="bg-royal text-white text-xs font-bold px-3 py-2 rounded-lg">Export Batch CSV</button>
-              <button onclick="confirmClearLogs()" class="bg-red-50 text-red-700 border border-red-200 text-xs font-bold px-3 py-2 rounded-lg">Reset Demo Data</button>
             </div>
           </div>
           <input type="text" oninput="renderEvidenceRows(this.value)" placeholder="Search by name, school, city, or ID..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-royal" />
@@ -1765,12 +1732,6 @@
       const header = ['Verification ID', 'Full Name', 'School/Org', 'City/State', 'Contact', 'Timestamp', 'ISO Timestamp', 'Score'];
       const rows = logs.map(l => [l.id, l.name, l.school, l.city, l.contact, l.timestamp, l.iso, l.score].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       triggerDownload(`CyberSuraksha_Evidence_Log_${new Date().toISOString().slice(0, 10)}.csv`, [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
-    }
-
-    function confirmClearLogs() {
-      localStorage.removeItem(LOG_KEY); localStorage.removeItem(BATCH_KEY);
-      updateLiveCounters(); renderBatchSection(); openDocModal('evidence');
-      showToast('Local demo logs cleared.');
     }
 
     function saveCookieConsent(choice) {
@@ -1825,7 +1786,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxkYqN4XejLKJPjdt5J9UTWnyQmg_0ozI",
@@ -1852,9 +1813,7 @@
     window.cloudSync = {
       saveCertificate: (entry) => setDoc(doc(db, "certificates", entry.id), entry, { merge: true }),
       saveBatch: (entry) => setDoc(doc(db, "batches", entry.id), entry, { merge: true }),
-      saveWorkshop: (entry) => setDoc(doc(db, "workshops", entry.id), safeWorkshopDoc(entry), { merge: true }),
-      setWorkshopStatus: (id, status) => setDoc(doc(db, "workshops", id), { status }, { merge: true }),
-      removeWorkshop: (id) => deleteDoc(doc(db, "workshops", id))
+      saveWorkshop: (entry) => setDoc(doc(db, "workshops", entry.id), safeWorkshopDoc(entry), { merge: true })
     };
 
     signInAnonymously(auth).catch(() => {});
