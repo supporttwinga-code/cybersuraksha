@@ -70,7 +70,7 @@
           </div>
           <div>
             <span class="font-extrabold text-base sm:text-lg block leading-tight">CyberSuraksha Admin</span>
-            <span class="text-[11px] font-semibold text-slate-500">Live GWR Control • Zero Seed Data</span>
+            <span class="text-[11px] font-semibold text-slate-500">Live GWR Control • Firestore Synced</span>
           </div>
         </div>
 
@@ -229,7 +229,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function escapeHtml(s) {
@@ -292,9 +292,12 @@
       return { running: false, endTime: 0, remainingMs: DAY_MS };
     }
 
-    function writeTimer(state) {
+    function writeTimer(state, syncCloud = true) {
       localStorage.setItem(TIMER_STATE_KEY, JSON.stringify(state));
       localStorage.setItem(WINDOW_KEY, state.running ? String(state.endTime) : 'PAUSED');
+      if (syncCloud && window.adminCloud?.saveTimer) {
+        window.adminCloud.saveTimer(state).catch(() => showToast('Timer Firestore sync pending.'));
+      }
       if (bus) bus.postMessage({ type: 'TIMER_UPDATED' });
       renderTimer();
     }
@@ -353,7 +356,7 @@
       document.getElementById('kpi-approved-ws').textContent = `${approvedWs} approved`;
     }
 
-    function addBatch(e) {
+    async function addBatch(e) {
       e.preventDefault();
       const school = document.getElementById('b-school').value.trim();
       const className = document.getElementById('b-class').value.trim();
@@ -362,18 +365,27 @@
       if (!school || !teacher || !count) return;
       const batches = getBatches();
       const id = `BATCH-${String(batches.length + 1).padStart(4, '0')}`;
-      batches.push({ id, school, className, teacher, count, notes: 'Admin', timestamp: new Date().toLocaleString('en-IN') });
+      const entry = { id, school, className, teacher, count, notes: 'Admin', timestamp: new Date().toLocaleString('en-IN') };
+      batches.push(entry);
       writeJson(BATCH_KEY, batches);
       e.target.reset();
-      if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
       renderAll();
+      if (window.adminCloud?.saveBatch) {
+        try { await window.adminCloud.saveBatch(entry); }
+        catch (err) { showToast(`Batch Firestore error: ${err?.code || err?.message || 'check rules'}`); }
+      }
+      if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
       showToast(`Added ${id}`);
     }
 
-    function deleteBatch(id) {
+    async function deleteBatch(id) {
       writeJson(BATCH_KEY, getBatches().filter(b => b.id !== id));
-      if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
       renderAll();
+      if (window.adminCloud?.deleteBatch) {
+        try { await window.adminCloud.deleteBatch(id); }
+        catch (err) { showToast(`Delete Firestore error: ${err?.code || err?.message || 'check rules'}`); }
+      }
+      if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
       showToast(`Deleted ${id}`);
     }
 
@@ -404,16 +416,34 @@
       renderWorkshops();
     }
 
-    function approveWorkshop(id) {
+    async function approveWorkshop(id) {
       writeJson(WORKSHOP_KEY, getWorkshops().map(w => w.id === id ? { ...w, status: 'approved' } : w));
       renderAll();
-      showToast('Workshop approved.');
+      if (window.adminCloud?.setWorkshopStatus) {
+        try {
+          await window.adminCloud.setWorkshopStatus(id, 'approved');
+          if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
+          showToast('Workshop approved & synced to Firestore.');
+        } catch (err) {
+          console.error(err);
+          showToast(`Approve failed in Firestore: ${err?.code || err?.message || 'check rules'}`);
+        }
+      }
     }
 
-    function deleteWorkshop(id) {
+    async function deleteWorkshop(id) {
       writeJson(WORKSHOP_KEY, getWorkshops().filter(w => w.id !== id));
       renderAll();
-      showToast('Workshop deleted.');
+      if (window.adminCloud?.deleteWorkshop) {
+        try {
+          await window.adminCloud.deleteWorkshop(id);
+          if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
+          showToast('Workshop deleted from Firestore.');
+        } catch (err) {
+          console.error(err);
+          showToast(`Delete failed in Firestore: ${err?.code || err?.message || 'check rules'}`);
+        }
+      }
     }
 
     function renderWorkshops() {
@@ -439,10 +469,14 @@
         : '<p class="text-xs text-slate-400 col-span-full">No workshops in this view.</p>';
     }
 
-    function deleteCert(id) {
+    async function deleteCert(id) {
       writeJson(LOG_KEY, getLogs().filter(l => l.id !== id));
-      if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
       renderAll();
+      if (window.adminCloud?.deleteCert) {
+        try { await window.adminCloud.deleteCert(id); }
+        catch (err) { showToast(`Cert delete error: ${err?.code || err?.message || 'check rules'}`); }
+      }
+      if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
       showToast(`Deleted ${id}`);
     }
 
@@ -501,19 +535,22 @@
       downloadFile(`CyberSuraksha_Backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
     }
 
-    function importBackupJSON(e) {
+    async function importBackupJSON(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const data = JSON.parse(reader.result);
           if (Array.isArray(data.individualLogs)) writeJson(LOG_KEY, data.individualLogs);
           if (Array.isArray(data.batchLogs)) writeJson(BATCH_KEY, data.batchLogs);
           if (Array.isArray(data.workshops)) writeJson(WORKSHOP_KEY, data.workshops);
+          if (window.adminCloud?.restoreAll) {
+            await window.adminCloud.restoreAll(data);
+          }
           if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
           renderAll();
-          showToast('Backup restored.');
+          showToast('Backup restored & synced.');
         } catch {
           showToast('Invalid JSON file.');
         }
@@ -522,13 +559,17 @@
       e.target.value = '';
     }
 
-    function clearLogs() {
+    async function clearLogs() {
       localStorage.removeItem(LOG_KEY);
       localStorage.removeItem(BATCH_KEY);
       localStorage.removeItem(WORKSHOP_KEY);
-      if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
       renderAll();
-      showToast('Local logs cleared.');
+      if (window.adminCloud?.clearAll) {
+        try { await window.adminCloud.clearAll(); }
+        catch (err) { showToast(`Cloud clear error: ${err?.code || err?.message || 'check rules'}`); }
+      }
+      if (bus) bus.postMessage({ type: 'LOGS_UPDATED' });
+      showToast('Logs cleared.');
     }
 
     function renderAll() {
@@ -547,6 +588,86 @@
     window.addEventListener('DOMContentLoaded', () => {
       syncLockView();
       setInterval(() => { if (isUnlocked()) renderTimer(); }, 1000);
+    });
+  </script>
+
+  <!-- Firebase Firestore Live Sync for Admin -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCxkYqN4XejLKJPjdt5J9UTWnyQmg_0ozI",
+      authDomain: "cybersuraksha-85c49.firebaseapp.com",
+      projectId: "cybersuraksha-85c49",
+      storageBucket: "cybersuraksha-85c49.firebasestorage.app",
+      messagingSenderId: "513547889212",
+      appId: "1:513547889212:web:3615d98af9e45d542b3139",
+      measurementId: "G-FJ3B3VQ72T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.adminCloud = {
+      setWorkshopStatus: (id, status) => setDoc(doc(db, "workshops", id), { status }, { merge: true }),
+      deleteWorkshop: (id) => deleteDoc(doc(db, "workshops", id)),
+      saveBatch: (entry) => setDoc(doc(db, "batches", entry.id), entry, { merge: true }),
+      deleteBatch: (id) => deleteDoc(doc(db, "batches", id)),
+      deleteCert: (id) => deleteDoc(doc(db, "certificates", id)),
+      saveTimer: (state) => setDoc(doc(db, "config", "gwr_timer"), state, { merge: true }),
+      restoreAll: async (data) => {
+        for (const l of (data.individualLogs || [])) {
+          if (l?.id) await setDoc(doc(db, "certificates", l.id), l, { merge: true });
+        }
+        for (const b of (data.batchLogs || [])) {
+          if (b?.id) await setDoc(doc(db, "batches", b.id), b, { merge: true });
+        }
+        for (const w of (data.workshops || [])) {
+          if (w?.id) await setDoc(doc(db, "workshops", w.id), w, { merge: true });
+        }
+      },
+      clearAll: async () => {
+        for (const colName of ["certificates", "batches", "workshops"]) {
+          const snap = await getDocs(collection(db, colName));
+          for (const d of snap.docs) await deleteDoc(d.ref);
+        }
+      }
+    };
+
+    signInAnonymously(auth).catch(() => {});
+
+    onAuthStateChanged(auth, () => {
+      onSnapshot(collection(db, "certificates"), (snap) => {
+        if (snap.metadata.hasPendingWrites) return;
+        const rows = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        localStorage.setItem("cybersuraksha_evidence_logs_v2", JSON.stringify(rows));
+        if (isUnlocked()) renderAll();
+      }, () => {});
+
+      onSnapshot(collection(db, "batches"), (snap) => {
+        if (snap.metadata.hasPendingWrites) return;
+        const rows = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        localStorage.setItem("cybersuraksha_batch_logs_v2", JSON.stringify(rows));
+        if (isUnlocked()) renderAll();
+      }, () => {});
+
+      onSnapshot(collection(db, "workshops"), (snap) => {
+        if (snap.metadata.hasPendingWrites) return;
+        const rows = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        localStorage.setItem("cybersuraksha_workshops_v2", JSON.stringify(rows));
+        if (isUnlocked()) renderAll();
+      }, () => {});
+
+      onSnapshot(doc(db, "config", "gwr_timer"), (snap) => {
+        if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+        const t = snap.data();
+        localStorage.setItem("cybersuraksha_timer_state_v2", JSON.stringify(t));
+        localStorage.setItem("cybersuraksha_window_end_v2", t.running ? String(t.endTime) : "PAUSED");
+        if (isUnlocked()) renderTimer();
+      }, () => {});
     });
   </script>
 </body>
