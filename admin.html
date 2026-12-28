@@ -190,8 +190,7 @@
     const WINDOW_KEY = 'cybersuraksha_window_end_v2';
     const TIMER_STATE_KEY = 'cybersuraksha_timer_state_v2';
     const ADMIN_AUTH_KEY = 'cybersuraksha_admin_unlocked_v1';
-    // SHA-256 of default passcode "2026" — replace with your own hash if needed
-    const ADMIN_PIN_HASH = '12ae32cb1ec0e643b8c096b98b7f52e7e35e86a49b6c7b407d4c05c4b0e1f0d8';
+    const ADMIN_PASSCODE = 'cybersuraksha.admin';
     const FALLBACK_24H_MS = 24 * 60 * 60 * 1000;
     const bus = ('BroadcastChannel' in window) ? new BroadcastChannel('cybersuraksha_live_control_v2') : null;
 
@@ -204,11 +203,6 @@
     const getBatches = () => readJson(BATCH_KEY, []);
     const getWorkshops = () => readJson(WORKSHOP_KEY, []);
 
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
     function applyLockUI() {
       const unlocked = sessionStorage.getItem(ADMIN_AUTH_KEY) === '1';
       document.getElementById('admin-lock').classList.toggle('hidden', unlocked);
@@ -217,12 +211,11 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    async function unlockAdmin(e) {
+    function unlockAdmin(e) {
       e.preventDefault();
       const input = document.getElementById('admin-pin-input');
       const err = document.getElementById('admin-pin-err');
-      const hash = await sha256Hex(input.value);
-      if (hash === ADMIN_PIN_HASH) {
+      if (input.value === ADMIN_PASSCODE) {
         sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
         err.classList.add('hidden');
         input.value = '';
