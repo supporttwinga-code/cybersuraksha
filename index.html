@@ -12,6 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- QRCode.js for Per-Certificate Unique QR -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -40,11 +42,9 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Projector / Classroom Mode */
     body.projector-mode { font-size: 1.12rem; }
     body.projector-mode #module-container { padding: 2.25rem; }
 
-    /* Animated Mesh Gradient for Hero */
     .hero-mesh {
       background-color: #0B1120;
       background-image:
@@ -60,7 +60,6 @@
       100% { background-position: 100% 50%; }
     }
 
-    /* Glassmorphism Utilities */
     .glass-dark {
       background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(16px);
@@ -73,7 +72,6 @@
       -webkit-backdrop-filter: blur(14px);
     }
 
-    /* Micro-interactions & Animations */
     .fade-up { animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(12px); }
@@ -89,16 +87,16 @@
       80% { transform: translateX(4px); }
     }
 
-    .progress-glow {
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
-    }
+    .progress-glow { box-shadow: 0 0 14px rgba(16, 185, 129, 0.55); }
 
-    /* Custom Scrollbar for Modals */
+    /* Horizontal Workshop Slider */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     .modal-scroll::-webkit-scrollbar { width: 6px; }
     .modal-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 99px; }
     .modal-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
 
-    /* Print Styling for Template Certificate */
     @media print {
       body * { visibility: hidden !important; }
       #certificate-print-area, #certificate-print-area * { visibility: visible !important; }
@@ -125,6 +123,9 @@
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-0 selection:bg-royal/20 selection:text-navy">
 
+  <!-- Hidden QR Helper Container -->
+  <div id="qr-hidden-box" class="hidden"></div>
+
   <!-- Confetti Canvas -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[100] hidden"></canvas>
 
@@ -145,7 +146,7 @@
         <a href="#lesson-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navLesson">Lesson</a>
         <a href="#simulator-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navSim">Simulator</a>
         <a href="#batch-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navBatch">Batch Mode</a>
-        <a href="#workshop-wall-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navWall">Add Yours</a>
+        <a href="#workshop-wall-section" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navWall">Workshops</a>
         <button onclick="openDocModal('verify')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navVerify">Verify ID</button>
         <button onclick="openDocModal('evidence')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-navy transition" data-i18n="navEvidence">Evidence Panel</button>
       </nav>
@@ -195,7 +196,7 @@
             </h1>
 
             <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl" data-i18n="heroDesc">
-              Join our zero-cost, youth-led mission to break the 1,550-user world record (Target: 1,551+ verified completions). Master 4 practical cyber-safety modules, pass 8 progressive checkpoints (Easy → Medium → Tough → Easy), log school batches, and share workshop photos/videos.
+              Join our zero-cost, youth-led mission to break the 1,550-user world record (Target: 1,551+ verified completions). Master 4 practical cyber-safety modules, pass 8 progressive checkpoints (Easy → Medium → Tough → Easy), log school batches, and share workshop photos/videos live.
             </p>
 
             <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -204,8 +205,8 @@
                 <span data-i18n="heroCta">Begin Free Lesson</span>
               </a>
               <a href="#workshop-wall-section" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold px-5 py-3.5 rounded-xl transition text-sm">
-                <i data-lucide="video" class="w-4 h-4 text-emerald-300"></i>
-                <span data-i18n="heroAddYoursBtn">+ Add Yours (Photo/Video)</span>
+                <i data-lucide="images" class="w-4 h-4 text-emerald-300"></i>
+                <span data-i18n="heroAddYoursBtn">+ Add Workshop Photo/Video</span>
               </a>
               <button onclick="openDocModal('gwr')" class="inline-flex items-center gap-2 bg-white/5 hover:bg-white/15 border border-white/15 text-blue-200 font-semibold px-4 py-3.5 rounded-xl transition text-sm">
                 <i data-lucide="file-check-2" class="w-4 h-4 text-blue-300"></i>
@@ -215,7 +216,7 @@
 
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-slate-300 font-medium">
               <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i> <span data-i18n="trustFree">100% Free &amp; Student-Led</span></span>
-              <span class="inline-flex items-center gap-1.5"><i data-lucide="shield-alert" class="w-4 h-4 text-amber-300"></i> <span data-i18n="trustTime">8 Checkpoints + 4 Sim Cases</span></span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="qr-code" class="w-4 h-4 text-amber-300"></i> <span data-i18n="trustTime">Unique QR on Every Certificate</span></span>
               <span class="inline-flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4 text-emerald-400"></i> <span data-i18n="trustCert">Instant Verified Certificate</span></span>
             </div>
           </div>
@@ -266,30 +267,6 @@
             </div>
           </div>
         </div>
-
-        <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-4 flex items-start gap-3.5 transition">
-            <div class="w-9 h-9 rounded-xl bg-royal/90 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow">1</div>
-            <div>
-              <h3 class="font-bold text-sm text-white" data-i18n="step1Title">Study 4 Quick Modules</h3>
-              <p class="text-xs text-slate-300 mt-1 leading-relaxed" data-i18n="step1Desc">UPI fraud, OTP/phishing scams, WhatsApp privacy &amp; 1930 helpline.</p>
-            </div>
-          </div>
-          <div class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-4 flex items-start gap-3.5 transition">
-            <div class="w-9 h-9 rounded-xl bg-indigo-600/90 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow">2</div>
-            <div>
-              <h3 class="font-bold text-sm text-white" data-i18n="step2Title">Pass 8 Checkpoints</h3>
-              <p class="text-xs text-slate-300 mt-1 leading-relaxed" data-i18n="step2Desc">2 Easy, 2 Medium, 2 Tough &amp; 2 Easy questions to verify.</p>
-            </div>
-          </div>
-          <div class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl p-4 flex items-start gap-3.5 transition">
-            <div class="w-9 h-9 rounded-xl bg-emerald-500 text-navy font-extrabold text-sm flex items-center justify-center shrink-0 shadow">3</div>
-            <div>
-              <h3 class="font-bold text-sm text-white" data-i18n="step3Title">Download Certificate</h3>
-              <p class="text-xs text-slate-300 mt-1 leading-relaxed" data-i18n="step3Desc">Get your unique ID certificate with timestamp &amp; verification seal.</p>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -306,11 +283,9 @@
             <span id="progress-badge" class="bg-blue-50 text-royal border border-blue-200 px-3.5 py-1 rounded-full text-xs font-extrabold tabular-nums">0%</span>
           </div>
         </div>
-
         <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
           <div id="progress-bar" class="h-full bg-gradient-to-r from-royal via-indigo-500 to-emerald-500 transition-all duration-500 rounded-full" style="width: 0%;"></div>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5" id="module-tabs"></div>
       </div>
 
@@ -325,7 +300,7 @@
             </div>
             <div>
               <h3 class="text-xl sm:text-2xl font-extrabold text-navy" data-i18n="certUnlockedTitle">Congratulations! 100% Lesson Completed</h3>
-              <p class="text-sm text-slate-600 mt-1" data-i18n="certUnlockedDesc">You passed all 8 progressive checkpoints (Easy → Medium → Tough → Easy). Enter your details below to generate your official verifiable certificate.</p>
+              <p class="text-sm text-slate-600 mt-1" data-i18n="certUnlockedDesc">You passed all 8 progressive checkpoints. Enter your details to generate your certificate with a unique 12-character ID (CS-2026XXXX) and scannable QR code.</p>
             </div>
           </div>
 
@@ -343,11 +318,11 @@
             <div class="grid sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="fieldCity">City / State *</label>
-                <input type="text" id="input-city" required placeholder="e.g., Patna, Bihar" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-royal focus:ring-2 focus:ring-blue-100 outline-none text-sm transition" />
+                <input type="text" id="input-city" required placeholder="e.g., Bettiah, Bihar" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-royal focus:ring-2 focus:ring-blue-100 outline-none text-sm transition" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="fieldContact">Email / Phone (Optional)</label>
-                <input type="text" id="input-contact" placeholder="e.g., student@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-royal focus:ring-2 focus:ring-blue-100 outline-none text-sm transition" />
+                <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="fieldContact">Batch / Class (Optional)</label>
+                <input type="text" id="input-contact" placeholder="e.g., Class 9A / BATCH-0001" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-royal focus:ring-2 focus:ring-blue-100 outline-none text-sm transition" />
               </div>
             </div>
 
@@ -356,9 +331,9 @@
               <span data-i18n="pledgeLabel"><strong>Cyber Safety Pledge:</strong> I pledge never to share my OTP, UPI PIN, or passwords with anyone, and I will teach at least 1 family member about Helpline <strong>1930</strong>.</span>
             </label>
 
-            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold px-7 py-3.5 rounded-xl shadow-md shadow-emerald-600/20 transition text-sm">
+            <button type="submit" id="gen-cert-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold px-7 py-3.5 rounded-xl shadow-md shadow-emerald-600/20 transition text-sm">
               <i data-lucide="badge-check" class="w-4 h-4"></i>
-              <span data-i18n="generateCertBtn">Generate Verified Certificate</span>
+              <span data-i18n="generateCertBtn">Generate Verified Certificate + QR</span>
             </button>
           </form>
         </div>
@@ -383,10 +358,6 @@
             <button onclick="copyVerificationId()" class="bg-white border border-slate-300 hover:bg-slate-50 text-navy font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center gap-2">
               <i data-lucide="copy" class="w-4 h-4 text-royal"></i>
               <span data-i18n="copyIdBtn">Copy ID</span>
-            </button>
-            <button onclick="downloadProofTxt()" class="bg-white border border-slate-300 hover:bg-slate-50 text-navy font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center gap-2">
-              <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
-              <span data-i18n="downloadProofBtn">Download Proof (.txt)</span>
             </button>
             <button onclick="shareAchievement()" class="bg-royal hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center gap-2">
               <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -458,7 +429,6 @@
               <tbody id="batch-table-body" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
-
           <div class="md:col-span-4 bg-slate-50 border border-slate-200 rounded-2xl p-4">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy mb-3">Top Schools / Batches</h3>
             <div id="school-leaderboard" class="space-y-2 text-xs"></div>
@@ -467,38 +437,54 @@
       </div>
     </section>
 
-    <!-- Add Yours Workshop Wall (Public View: Submit + Approved Live Wall Only) -->
+    <!-- DIRECT Workshop Upload + Left/Right Slider (NO Admin Approval Needed) -->
     <section id="workshop-wall-section" class="max-w-4xl mx-auto px-4 sm:px-6 pb-12 no-print">
       <div class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-royal" data-i18n="wallEyebrow">Community Proof</span>
-            <h2 class="text-lg sm:text-xl font-extrabold text-navy" data-i18n="wallTitle">Add Yours — Workshop Photos &amp; Videos</h2>
-            <p class="text-xs text-slate-600 mt-0.5" data-i18n="wallDesc">Teachers and students can upload workshop photos/videos (or YouTube/Drive links). Submissions are reviewed by an admin before going live.</p>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700" data-i18n="wallEyebrow">Direct Live Community Gallery</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy" data-i18n="wallTitle">Workshop Photos &amp; Videos Slider</h2>
+            <p class="text-xs text-slate-600 mt-0.5" data-i18n="wallDesc">Upload workshop photos/videos directly — they appear instantly in the left–right slider without waiting for admin approval!</p>
           </div>
-          <span class="bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold px-3 py-1.5 rounded-xl">
-            Admin-Moderated Wall
-          </span>
+          <div class="flex items-center gap-2">
+            <span id="workshop-total-badge" class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold px-3 py-1.5 rounded-xl">0 Uploads</span>
+          </div>
         </div>
 
+        <!-- Direct Upload Form -->
         <form id="workshop-form" onsubmit="submitWorkshopProof(event)" class="grid sm:grid-cols-2 gap-3.5 bg-slate-50 border border-slate-200 rounded-2xl p-4">
           <input id="ws-school" required placeholder="School / Coaching / City *" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal" />
           <input id="ws-author" required placeholder="Teacher / Student Name *" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal" />
           <input id="ws-students" type="number" min="1" value="30" placeholder="Participants Count" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal" />
           <input id="ws-link" type="url" placeholder="YouTube / Drive Video Link (Optional)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal" />
           <div class="sm:col-span-2">
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Upload Photo or Short Video (Auto-compressed image / max 12MB local video)</label>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Upload Photo (auto-compressed) or Short Video (max 12MB)</label>
             <input id="ws-file" type="file" accept="image/*,video/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:bg-navy file:text-white file:font-bold" />
           </div>
-          <textarea id="ws-caption" required placeholder="Short workshop summary (what was taught, student feedback)..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal min-h-[72px]"></textarea>
+          <textarea id="ws-caption" required placeholder="Short workshop summary (what was taught, student response)..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal min-h-[70px]"></textarea>
           <div class="sm:col-span-2">
-            <button type="submit" class="bg-royal hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">Submit for Admin Approval</button>
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition flex items-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span>Upload Live Now (Instant)</span>
+            </button>
           </div>
         </form>
 
-        <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Approved Live Workshops</h3>
-          <div id="approved-workshops-grid" class="grid sm:grid-cols-2 gap-4"></div>
+        <!-- Horizontal Slider Controls + Carousel Track -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Live Workshop Slider (Scroll or Use Arrows)</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="slideWorkshops(-1)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-navy hover:text-white border border-slate-200 flex items-center justify-center transition shadow-sm" aria-label="Scroll Left">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <button type="button" onclick="slideWorkshops(1)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-navy hover:text-white border border-slate-200 flex items-center justify-center transition shadow-sm" aria-label="Scroll Right">
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="approved-workshops-slider" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"></div>
         </div>
       </div>
     </section>
@@ -526,43 +512,9 @@
   <!-- Footer -->
   <footer class="bg-navy text-slate-300 pt-12 pb-8 px-4 border-t border-white/10 no-print">
     <div class="max-w-6xl mx-auto">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
-        <div class="md:col-span-5 space-y-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
-              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
-            </div>
-            <span class="font-extrabold text-white text-lg tracking-tight">CyberSuraksha</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed max-w-sm" data-i18n="footerDesc">
-            A zero-budget, youth-led digital literacy and cyber-safety mission from Bihar, India, aiming to protect families from online fraud and achieve a Guinness World Record.
-          </p>
-        </div>
-
-        <div class="md:col-span-3 space-y-2.5">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-white" data-i18n="footerColMission">Mission &amp; Record</h4>
-          <ul class="space-y-2 text-xs text-slate-400">
-            <li><button onclick="openDocModal('about')" class="hover:text-emerald-400 transition" data-i18n="docAbout">About Mission</button></li>
-            <li><button onclick="openDocModal('gwr')" class="hover:text-emerald-400 transition" data-i18n="docGwr">GWR Attempt Rules</button></li>
-            <li><button onclick="openDocModal('faqs')" class="hover:text-emerald-400 transition" data-i18n="docFaqs">FAQs &amp; Help</button></li>
-            <li><button onclick="openDocModal('verify')" class="hover:text-emerald-400 transition" data-i18n="navVerify">Verify ID</button></li>
-            <li><button onclick="openDocModal('evidence')" class="hover:text-emerald-400 transition" data-i18n="docEvidence">Organizer Evidence Panel</button></li>
-          </ul>
-        </div>
-
-        <div class="md:col-span-4 space-y-2.5">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-white" data-i18n="footerColLegal">Legal &amp; Compliance</h4>
-          <ul class="space-y-2 text-xs text-slate-400">
-            <li><button onclick="openDocModal('privacy')" class="hover:text-emerald-400 transition" data-i18n="docPrivacy">Privacy Policy</button></li>
-            <li><button onclick="openDocModal('terms')" class="hover:text-emerald-400 transition" data-i18n="docTerms">Terms &amp; Conditions</button></li>
-            <li><button onclick="openDocModal('cookies')" class="hover:text-emerald-400 transition" data-i18n="docCookies">Cookie Policy &amp; Preferences</button></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
         <p>© 2026 <strong class="text-slate-300">CyberSuraksha</strong> — Organized by Suryansh Mishra (Bihar, India).</p>
-        <p data-i18n="footerNote">100% Free • Local-First Privacy • Verified Record Attempt</p>
+        <p>100% Free • Local + Firestore Sync • Verified Record Attempt</p>
       </div>
     </div>
   </footer>
@@ -570,20 +522,16 @@
   <!-- Mobile Bottom Navigation -->
   <div class="md:hidden fixed bottom-0 inset-x-0 z-30 glass-light border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] no-print">
     <a href="#lesson-section" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-royal bg-blue-50/80 text-[10px] font-bold">
-      <i data-lucide="book-open" class="w-4 h-4 mb-0.5"></i>
-      <span data-i18n="mobLesson">Lesson</span>
+      <i data-lucide="book-open" class="w-4 h-4 mb-0.5"></i><span>Lesson</span>
     </a>
     <a href="#workshop-wall-section" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-600 hover:bg-slate-100 text-[10px] font-bold">
-      <i data-lucide="video" class="w-4 h-4 mb-0.5"></i>
-      <span data-i18n="mobWall">Add Yours</span>
+      <i data-lucide="images" class="w-4 h-4 mb-0.5"></i><span>Workshops</span>
     </a>
     <button onclick="openDocModal('verify')" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-600 hover:bg-slate-100 text-[10px] font-bold">
-      <i data-lucide="search-check" class="w-4 h-4 mb-0.5"></i>
-      <span data-i18n="navVerify">Verify ID</span>
+      <i data-lucide="qr-code" class="w-4 h-4 mb-0.5"></i><span>Verify ID</span>
     </button>
     <button onclick="openDocModal('evidence')" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-600 hover:bg-slate-100 text-[10px] font-bold">
-      <i data-lucide="award" class="w-4 h-4 mb-0.5"></i>
-      <span id="mob-count" class="tabular-nums">0/1551</span>
+      <i data-lucide="award" class="w-4 h-4 mb-0.5"></i><span id="mob-count" class="tabular-nums">0/1551</span>
     </button>
   </div>
 
@@ -606,24 +554,6 @@
     </div>
   </div>
 
-  <!-- Cookie Consent Banner -->
-  <div id="cookie-banner" class="fixed bottom-16 md:bottom-5 left-4 right-4 md:right-auto md:max-w-md z-40 hidden bg-navy text-white rounded-2xl p-4 sm:p-5 shadow-2xl border border-white/15 fade-up no-print">
-    <div class="flex items-start gap-3">
-      <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-        <i data-lucide="cookie" class="w-5 h-5"></i>
-      </div>
-      <div class="space-y-2">
-        <h4 class="font-extrabold text-sm" data-i18n="cookieTitle">Privacy &amp; Local Storage</h4>
-        <p class="text-xs text-slate-300 leading-relaxed" data-i18n="cookieDesc">We use essential browser storage (localStorage) only to save your lesson progress, language, and verified certificate count on your device. No tracking ads.</p>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button onclick="saveCookieConsent('all')" class="bg-emerald-500 hover:bg-emerald-400 text-navy font-extrabold text-xs px-3.5 py-2 rounded-lg transition" data-i18n="cookieAccept">Accept All</button>
-          <button onclick="saveCookieConsent('essential')" class="bg-white/10 hover:bg-white/20 text-white font-semibold text-xs px-3.5 py-2 rounded-lg transition" data-i18n="cookieEssential">Essential Only</button>
-          <button onclick="openDocModal('cookies')" class="text-emerald-300 hover:underline text-xs font-semibold px-2 py-2" data-i18n="cookieManage">Manage</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast -->
   <div id="toast" class="fixed top-20 right-4 z-[90] hidden bg-navy text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl border border-white/15 flex items-center gap-2 max-w-xs">
     <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
@@ -631,189 +561,69 @@
   </div>
 
   <script>
-    // ---------------------------------------------------------
-    // 1. Bilingual Content Dictionary (EN / हिंदी)
-    // ---------------------------------------------------------
     const i18n = {
       en: {
-        brandSub: 'GWR Attempt • 1,551+',
-        navLesson: 'Lesson',
-        navSim: 'Simulator',
-        navBatch: 'Batch Mode',
-        navWall: 'Add Yours',
-        navVerify: 'Verify ID',
-        navEvidence: 'Evidence Panel',
-        projectorBtn: 'Projector',
-        startBtn: 'Start Lesson',
+        brandSub: 'GWR Attempt • 1,551+', navLesson: 'Lesson', navSim: 'Simulator', navBatch: 'Batch Mode', navWall: 'Workshops',
+        navVerify: 'Verify ID', navEvidence: 'Evidence Panel', projectorBtn: 'Projector', startBtn: 'Start Lesson',
         heroBadge: 'Official Guinness World Record Attempt • Bihar, India',
         heroTitle: 'Most Users to Take an Online Internet Safety Lesson in 24 Hours',
-        heroDesc: 'Join our zero-cost, youth-led mission to break the 1,550-user world record (Target: 1,551+ verified completions). Master 4 practical cyber-safety modules, pass 8 progressive checkpoints (Easy → Medium → Tough → Easy), log school batches, and share workshop photos/videos.',
-        heroCta: 'Begin Free Lesson',
-        heroAddYoursBtn: '+ Add Yours (Photo/Video)',
-        heroRulesBtn: 'View GWR Rules',
-        trustFree: '100% Free & Student-Led',
-        trustTime: '8 Checkpoints + 4 Sim Cases',
-        trustCert: 'Instant Verified Certificate',
-        timerTitle: '24-Hour Attempt Window',
-        windowActive: 'LIVE WINDOW',
-        windowPaused: 'STANDBY / PAUSED',
-        hours: 'Hours',
-        minutes: 'Minutes',
-        seconds: 'Seconds',
-        liveProgressLabel: 'Verified Completions Progress',
-        currentRecord: 'Prev. Record: <strong class="text-white">1,550</strong>',
-        targetRecord: 'Target: <strong class="text-emerald-300">1,551+</strong>',
-        heroEvidenceBtn: 'Open Organizer Evidence Panel',
-        step1Title: 'Study 4 Quick Modules',
-        step1Desc: 'UPI fraud, OTP/phishing scams, WhatsApp privacy & 1930 helpline.',
-        step2Title: 'Pass 8 Checkpoints',
-        step2Desc: '2 Easy, 2 Medium, 2 Tough & 2 Easy questions to verify.',
-        step3Title: 'Download Certificate',
-        step3Desc: 'Get your unique ID certificate with timestamp & verification seal.',
-        lessonEyebrow: 'Interactive Curriculum',
-        lessonHeader: 'Pre-Approved Safety Lesson',
-        simEyebrow: 'Hands-On Practice',
-        simTitle: 'Interactive Scam Simulator (4 Cases)',
-        batchEyebrow: 'No-Phone Classrooms',
-        batchTitle: 'School / Coaching Batch Mode',
+        heroDesc: 'Join our zero-cost, youth-led mission to break the 1,550-user world record (Target: 1,551+ verified completions). Master 4 practical cyber-safety modules, pass 8 progressive checkpoints, log school batches, and share workshop photos/videos live.',
+        heroCta: 'Begin Free Lesson', heroAddYoursBtn: '+ Add Workshop Photo/Video', heroRulesBtn: 'View GWR Rules',
+        trustFree: '100% Free & Student-Led', trustTime: 'Unique QR on Every Certificate', trustCert: 'Instant Verified Certificate',
+        timerTitle: '24-Hour Attempt Window', windowActive: 'LIVE WINDOW', windowPaused: 'STANDBY / PAUSED',
+        hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds',
+        liveProgressLabel: 'Verified Completions Progress', currentRecord: 'Prev. Record: <strong class="text-white">1,550</strong>',
+        targetRecord: 'Target: <strong class="text-emerald-300">1,551+</strong>', heroEvidenceBtn: 'Open Organizer Evidence Panel',
+        lessonEyebrow: 'Interactive Curriculum', lessonHeader: 'Pre-Approved Safety Lesson',
+        simEyebrow: 'Hands-On Practice', simTitle: 'Interactive Scam Simulator (4 Cases)',
+        batchEyebrow: 'No-Phone Classrooms', batchTitle: 'School / Coaching Batch Mode',
         batchDesc: 'Log teacher-assisted classroom completions with a verifiable BATCH ID and export CSV/JSON proof.',
-        wallEyebrow: 'Community Proof',
-        wallTitle: 'Add Yours — Workshop Photos & Videos',
-        wallDesc: 'Teachers and students can upload workshop photos/videos (or YouTube/Drive links). Submissions are reviewed by an admin before going live.',
+        wallEyebrow: 'Direct Live Community Gallery', wallTitle: 'Workshop Photos & Videos Slider',
+        wallDesc: 'Upload workshop photos/videos directly — they appear instantly in the left–right slider without waiting for admin approval!',
         certUnlockedTitle: 'Congratulations! 100% Lesson Completed',
-        certUnlockedDesc: 'You passed all 8 progressive checkpoints (Easy → Medium → Tough → Easy). Enter your details below to generate your official verifiable certificate.',
-        fieldName: 'Full Name *',
-        fieldSchool: 'School / Organization *',
-        fieldCity: 'City / State *',
-        fieldContact: 'Email / Phone (Optional)',
+        certUnlockedDesc: 'You passed all 8 progressive checkpoints. Enter your details to generate your certificate with a unique 12-character ID (CS-2026XXXX) and scannable QR code.',
+        fieldName: 'Full Name *', fieldSchool: 'School / Organization *', fieldCity: 'City / State *', fieldContact: 'Batch / Class (Optional)',
         pledgeLabel: '<strong>Cyber Safety Pledge:</strong> I pledge never to share my OTP, UPI PIN, or passwords with anyone, and I will teach at least 1 family member about Helpline <strong>1930</strong>.',
-        generateCertBtn: 'Generate Verified Certificate',
-        downloadPngBtn: 'Download PNG',
-        printCertBtn: 'Print / Save as PDF',
-        copyIdBtn: 'Copy ID',
-        downloadProofBtn: 'Download Proof (.txt)',
-        shareBtn: 'Share',
-        newParticipantBtn: 'Next Participant',
+        generateCertBtn: 'Generate Verified Certificate + QR', downloadPngBtn: 'Download PNG', printCertBtn: 'Print / Save as PDF',
+        copyIdBtn: 'Copy ID', shareBtn: 'Share', newParticipantBtn: 'Next Participant',
         helplineTitle: 'National Cyber Crime Helpline (India)',
         helplineDesc: 'Faced online fraud, UPI scam, or blackmail? Report immediately within the golden hour to freeze stolen funds.',
-        footerDesc: 'A zero-budget, youth-led digital literacy and cyber-safety mission from Bihar, India, aiming to protect families from online fraud and achieve a Guinness World Record.',
-        footerColMission: 'Mission & Record',
-        footerColLegal: 'Legal & Compliance',
-        docAbout: 'About Mission',
-        docGwr: 'GWR Attempt Rules',
-        docFaqs: 'FAQs & Help',
-        docEvidence: 'Organizer Evidence Panel',
-        docPrivacy: 'Privacy Policy',
-        docTerms: 'Terms & Conditions',
-        docCookies: 'Cookie Policy & Preferences',
-        footerNote: '100% Free • Local-First Privacy • Verified Record Attempt',
-        mobLesson: 'Lesson',
-        mobWall: 'Add Yours',
-        cookieTitle: 'Privacy & Local Storage',
-        cookieDesc: 'We use essential browser storage (localStorage) only to save your lesson progress, language, and verified certificate count on your device. No tracking ads.',
-        cookieAccept: 'Accept All',
-        cookieEssential: 'Essential Only',
-        cookieManage: 'Manage',
-        checkpointLabel: 'Mandatory Checkpoints',
-        nextModuleBtn: 'Continue to Next Module →',
-        unlockCertBtn: 'Unlock Verified Certificate →',
-        correctMsg: 'Correct! Verified.',
-        wrongMsg: 'Incorrect. Re-read the Red Flag tip above and try again.',
-        redFlagTitle: 'Red Flag (Scam)',
-        safeTitle: 'Safe Action'
+        checkpointLabel: 'Mandatory Checkpoints', nextModuleBtn: 'Continue to Next Module →', unlockCertBtn: 'Unlock Verified Certificate →',
+        correctMsg: 'Correct! Verified.', wrongMsg: 'Incorrect. Re-read the Red Flag tip above and try again.',
+        redFlagTitle: 'Red Flag (Scam)', safeTitle: 'Safe Action'
       },
       hi: {
-        brandSub: 'GWR प्रयास • 1,551+',
-        navLesson: 'पाठ',
-        navSim: 'सिम्युलेटर',
-        navBatch: 'बैच मोड',
-        navWall: 'ऐड योर्स',
-        navVerify: 'ID जांचें',
-        navEvidence: 'साक्ष्य पैनल',
-        projectorBtn: 'प्रोजेक्टर',
-        startBtn: 'पाठ शुरू करें',
+        brandSub: 'GWR प्रयास • 1,551+', navLesson: 'पाठ', navSim: 'सिम्युलेटर', navBatch: 'बैच मोड', navWall: 'वर्कशॉप्स',
+        navVerify: 'ID जांचें', navEvidence: 'साक्ष्य पैनल', projectorBtn: 'प्रोजेक्टर', startBtn: 'पाठ शुरू करें',
         heroBadge: 'आधिकारिक गिनीज वर्ल्ड रिकॉर्ड प्रयास • बिहार, भारत',
         heroTitle: '24 घंटे में ऑनलाइन इंटरनेट सुरक्षा पाठ पूरा करने वाले सर्वाधिक उपयोगकर्ता',
-        heroDesc: '1,550 उपयोगकर्ताओं के विश्व रिकॉर्ड को तोड़ने के हमारे निःशुल्क मिशन से जुड़ें। 4 मॉड्यूल और 8 क्रमबद्ध चेकपॉइंट (आसान → मध्यम → कठिन → आसान) पूरे करें।',
-        heroCta: 'निःशुल्क पाठ शुरू करें',
-        heroAddYoursBtn: '+ ऐड योर्स (फ़ोटो/वीडियो)',
-        heroRulesBtn: 'GWR नियम देखें',
-        trustFree: '100% निःशुल्क और छात्र-नेतृत्व',
-        trustTime: '8 चेकपॉइंट + 4 सिम्युलेटर केस',
-        trustCert: 'तुरंत सत्यापित प्रमाण पत्र',
-        timerTitle: '24-घंटे की प्रयास अवधि',
-        windowActive: 'लाइव अवधि',
-        windowPaused: 'स्टैंडबाय / रुका हुआ',
-        hours: 'घंटे',
-        minutes: 'मिनट',
-        seconds: 'सेकंड',
-        liveProgressLabel: 'सत्यापित पूर्णता प्रगति',
-        currentRecord: 'पिछला रिकॉर्ड: <strong class="text-white">1,550</strong>',
-        targetRecord: 'लक्ष्य: <strong class="text-emerald-300">1,551+</strong>',
-        heroEvidenceBtn: 'आयोजक साक्ष्य पैनल खोलें',
-        step1Title: '4 आसान मॉड्यूल सीखें',
-        step1Desc: 'UPI धोखाधड़ी, OTP/फ़िशिंग, WhatsApp गोपनीयता और 1930 हेल्पलाइन।',
-        step2Title: '8 चेकपॉइंट पास करें',
-        step2Desc: '2 आसान, 2 मध्यम, 2 कठिन और 2 आसान प्रश्नों का उत्तर दें।',
-        step3Title: 'प्रमाण पत्र डाउनलोड करें',
-        step3Desc: 'यूनिक आईडी, टाइमस्टैम्प और सील के साथ डिजिटल प्रमाण पत्र पाएं।',
-        lessonEyebrow: 'इंटरएक्टिव पाठ्यक्रम',
-        lessonHeader: 'पूर्व-स्वीकृत सुरक्षा पाठ',
-        simEyebrow: 'प्रैक्टिकल अभ्यास',
-        simTitle: 'इंटरएक्टिव स्कैम सिम्युलेटर (4 केस)',
-        batchEyebrow: 'बिना फ़ोन वाली कक्षाएं',
-        batchTitle: 'स्कूल / कोचिंग बैच मोड',
-        batchDesc: 'शिक्षक की सहायता से बैच पूर्णता दर्ज करें, BATCH ID पाएं और CSV/JSON प्रूफ डाउनलोड करें।',
-        wallEyebrow: 'कम्युनिटी प्रूफ',
-        wallTitle: 'ऐड योर्स — वर्कशॉप फ़ोटो और वीडियो',
-        wallDesc: 'शिक्षक और छात्र वर्कशॉप फ़ोटो/वीडियो (या YouTube/Drive लिंक) अपलोड कर सकते हैं। एडमिन की स्वीकृति के बाद लाइव वॉल पर दिखेंगे।',
+        heroDesc: '1,550 उपयोगकर्ताओं के विश्व रिकॉर्ड को तोड़ने के हमारे निःशुल्क मिशन से जुड़ें। 4 मॉड्यूल और 8 चेकपॉइंट पास करें।',
+        heroCta: 'निःशुल्क पाठ शुरू करें', heroAddYoursBtn: '+ वर्कशॉप फ़ोटो/वीडियो जोड़ें', heroRulesBtn: 'GWR नियम देखें',
+        trustFree: '100% निःशुल्क और छात्र-नेतृत्व', trustTime: 'हर सर्टिफिकेट पर अलग QR कोड', trustCert: 'तुरंत सत्यापित प्रमाण पत्र',
+        timerTitle: '24-घंटे की प्रयास अवधि', windowActive: 'लाइव अवधि', windowPaused: 'स्टैंडबाय / रुका हुआ',
+        hours: 'घंटे', minutes: 'मिनट', seconds: 'सेकंड',
+        liveProgressLabel: 'सत्यापित पूर्णता प्रगति', currentRecord: 'पिछला रिकॉर्ड: <strong class="text-white">1,550</strong>',
+        targetRecord: 'लक्ष्य: <strong class="text-emerald-300">1,551+</strong>', heroEvidenceBtn: 'आयोजक साक्ष्य पैनल खोलें',
+        lessonEyebrow: 'इंटरएक्टिव पाठ्यक्रम', lessonHeader: 'पूर्व-स्वीकृत सुरक्षा पाठ',
+        simEyebrow: 'प्रैक्टिकल अभ्यास', simTitle: 'इंटरएक्टिव स्कैम सिम्युलेटर (4 केस)',
+        batchEyebrow: 'बिना फ़ोन वाली कक्षाएं', batchTitle: 'स्कूल / कोचिंग बैच मोड',
+        batchDesc: 'शिक्षक की सहायता से बैच पूर्णता दर्ज करें और CSV/JSON प्रूफ डाउनलोड करें।',
+        wallEyebrow: 'डायरेक्ट लाइव गैलरी', wallTitle: 'वर्कशॉप फ़ोटो और वीडियो स्लाइडर',
+        wallDesc: 'सीधे फ़ोटो/वीडियो अपलोड करें — बिना किसी एडमिन अप्रूवल के तुरंत स्लाइडर में लाइव दिखेगा!',
         certUnlockedTitle: 'बधाई हो! 100% पाठ सफलतापूर्वक पूर्ण',
-        certUnlockedDesc: 'आपने सभी 8 चेकपॉइंट पास कर लिए हैं। प्रमाण पत्र बनाने के लिए विवरण भरें।',
-        fieldName: 'पूरा नाम *',
-        fieldSchool: 'स्कूल / संस्था *',
-        fieldCity: 'शहर / राज्य *',
-        fieldContact: 'ईमेल / फ़ोन (वैकल्पिक)',
-        pledgeLabel: '<strong>साइबर सुरक्षा शपथ:</strong> मैं शपथ लेता/लेती हूँ कि कभी किसी को OTP, UPI PIN या पासवर्ड नहीं बताऊंगा/बताऊंगी और परिवार में कम से कम 1 सदस्य को <strong>1930</strong> हेल्पलाइन के बारे में सिखाऊंगा/सिखाऊंगी।',
-        generateCertBtn: 'सत्यापित प्रमाण पत्र बनाएं',
-        downloadPngBtn: 'PNG डाउनलोड करें',
-        printCertBtn: 'प्रिंट / PDF सहेजें',
-        copyIdBtn: 'आईडी कॉपी करें',
-        downloadProofBtn: 'प्रूफ डाउनलोड (.txt)',
-        shareBtn: 'शेयर करें',
-        newParticipantBtn: 'अगला प्रतिभागी',
+        certUnlockedDesc: 'सभी 8 चेकपॉइंट पास हो गए हैं। 12-अक्षर की यूनिक ID और QR कोड के साथ सर्टिफिकेट बनाएं।',
+        fieldName: 'पूरा नाम *', fieldSchool: 'स्कूल / संस्था *', fieldCity: 'शहर / राज्य *', fieldContact: 'बैच / कक्षा (वैकल्पिक)',
+        pledgeLabel: '<strong>साइबर सुरक्षा शपथ:</strong> मैं कभी किसी को OTP, UPI PIN या पासवर्ड नहीं बताऊंगा और <strong>1930</strong> हेल्पलाइन सिखाऊंगा।',
+        generateCertBtn: 'सत्यापित प्रमाण पत्र + QR बनाएं', downloadPngBtn: 'PNG डाउनलोड करें', printCertBtn: 'प्रिंट / PDF सहेजें',
+        copyIdBtn: 'आईडी कॉपी करें', shareBtn: 'शेयर करें', newParticipantBtn: 'अगला प्रतिभागी',
         helplineTitle: 'राष्ट्रीय साइबर अपराध हेल्पलाइन (भारत)',
-        helplineDesc: 'ऑनलाइन धोखाधड़ी, UPI स्कैम या ब्लैकमेल हुआ है? तुरंत शिकायत दर्ज करें ताकि पैसे फ्रीज़ हो सकें।',
-        footerDesc: 'बिहार, भारत से एक शून्य-बजट, युवा-नेतृत्व वाला डिजिटल साक्षरता और साइबर सुरक्षा मिशन।',
-        footerColMission: 'मिशन और रिकॉर्ड',
-        footerColLegal: 'कानूनी और अनुपालन',
-        docAbout: 'मिशन के बारे में',
-        docGwr: 'GWR प्रयास नियम',
-        docFaqs: 'FAQs और सहायता',
-        docEvidence: 'आयोजक साक्ष्य पैनल',
-        docPrivacy: 'गोपनीयता नीति (Privacy Policy)',
-        docTerms: 'नियम और शर्तें (Terms)',
-        docCookies: 'कुकी नीति और प्राथमिकताएं',
-        footerNote: '100% निःशुल्क • लोकल-फर्स्ट गोपनीयता • सत्यापित रिकॉर्ड प्रयास',
-        mobLesson: 'पाठ',
-        mobWall: 'ऐड योर्स',
-        cookieTitle: 'गोपनीयता और लोकल स्टोरेज',
-        cookieDesc: 'हम केवल आपके पाठ की प्रगति और प्रमाण पत्र संख्या को आपके डिवाइस पर सहेजने के लिए आवश्यक स्टोरेज का उपयोग करते हैं।',
-        cookieAccept: 'सभी स्वीकार करें',
-        cookieEssential: 'केवल आवश्यक',
-        cookieManage: 'प्रबंधित करें',
-        checkpointLabel: 'अनिवार्य चेकपॉइंट',
-        nextModuleBtn: 'अगले मॉड्यूल पर जाएं →',
-        unlockCertBtn: 'प्रमाण पत्र अनलॉक करें →',
-        correctMsg: 'सही उत्तर! सत्यापित।',
-        wrongMsg: 'गलत उत्तर। ऊपर दिए गए रेड फ्लैग टिप को पढ़ें और फिर से प्रयास करें।',
-        redFlagTitle: 'रेड फ्लैग (धोखाधड़ी)',
-        safeTitle: 'सुरक्षित कदम'
+        helplineDesc: 'ऑनलाइन धोखाधड़ी होने पर तुरंत शिकायत दर्ज करें ताकि पैसे फ्रीज़ हो सकें।',
+        checkpointLabel: 'अनिवार्य चेकपॉइंट', nextModuleBtn: 'अगले मॉड्यूल पर जाएं →', unlockCertBtn: 'प्रमाण पत्र अनलॉक करें →',
+        correctMsg: 'सही उत्तर! सत्यापित।', wrongMsg: 'गलत उत्तर। फिर से प्रयास करें।',
+        redFlagTitle: 'रेड फ्लैग (धोखाधड़ी)', safeTitle: 'सुरक्षित कदम'
       }
     };
 
-    // ---------------------------------------------------------
-    // 2. 4 Modules × 2 Checkpoints (8 Total: 2 Easy, 2 Med, 2 Tough, 2 Easy)
-    // ---------------------------------------------------------
     const modules = [
       {
         id: 1, icon: 'smartphone', shortEn: '1. UPI Safety', shortHi: '1. UPI सुरक्षा',
@@ -825,137 +635,78 @@
         pointsEn: ['Never trust SMS screenshots claiming “money credited by mistake”.', 'Decline unknown collect requests on PhonePe, GPay, or Paytm immediately.'],
         pointsHi: ['“गलती से पैसे आ गए” वाले नकली SMS स्क्रीनशॉट पर भरोसा न करें।', 'अनजान Collect Request को तुरंत अस्वीकार करें।'],
         checkpoints: [
-          {
-            level: 'core',
-            qEn: 'A stranger sends a QR code and asks for your UPI PIN to send prize money. What do you do?',
-            qHi: 'एक अजनबी QR कोड भेजकर इनाम के पैसे देने के लिए UPI PIN मांगता है। आप क्या करेंगे?',
-            optsEn: ['Enter PIN quickly before the offer expires', 'Refuse immediately — entering a PIN only deducts money', 'Share your debit card photo instead'],
-            optsHi: ['ऑफर खत्म होने से पहले तुरंत PIN डाल दें', 'तुरंत मना करें — PIN डालने से केवल पैसे कटते हैं', 'इसके बजाय डेबिट कार्ड की फोटो भेजें'],
-            answer: 1
-          },
-          {
-            level: 'core',
-            qEn: 'Someone sends a random UPI Collect Request on your app without you buying anything. What is safest?',
-            qHi: 'बिना कुछ खरीदे आपके ऐप पर अनजान UPI Collect Request आती है। सबसे सुरक्षित क्या है?',
-            optsEn: ['Decline / Reject the request immediately', 'Approve it to see who sent it', 'Enter UPI PIN to cancel it'],
-            optsHi: ['तुरंत Decline / Reject करें', 'भेजने वाले को देखने के लिए Approve करें', 'कैंसिल करने के लिए UPI PIN डालें'],
-            answer: 0
-          }
+          { level: 'core', qEn: 'A stranger sends a QR code and asks for your UPI PIN to send prize money. What do you do?', qHi: 'एक अजनबी QR कोड भेजकर इनाम के पैसे देने के लिए UPI PIN मांगता है। आप क्या करेंगे?', optsEn: ['Enter PIN quickly', 'Refuse immediately — entering a PIN only deducts money', 'Share debit card photo'], optsHi: ['तुरंत PIN डाल दें', 'तुरंत मना करें — PIN डालने से केवल पैसे कटते हैं', 'डेबिट कार्ड फोटो भेजें'], answer: 1 },
+          { level: 'core', qEn: 'Someone sends a random UPI Collect Request without you buying anything. What is safest?', qHi: 'बिना कुछ खरीदे अनजान UPI Collect Request आती है। सबसे सुरक्षित क्या है?', optsEn: ['Decline / Reject immediately', 'Approve it', 'Enter PIN to cancel'], optsHi: ['तुरंत Decline / Reject करें', 'Approve करें', 'PIN डालें'], answer: 0 }
         ]
       },
       {
         id: 2, icon: 'mail-warning', shortEn: '2. OTP & Phishing', shortHi: '2. OTP और फ़िशिंग',
         titleEn: 'Module 2: OTP, Phishing & Fake Links', titleHi: 'मॉड्यूल 2: OTP, फ़िशिंग और नकली लिंक',
-        redFlagEn: '“Urgent SMS: Your bank KYC expires in 2 hours! Click sbi-kyc-update.xyz or account will be blocked.”',
+        redFlagEn: '“Urgent SMS: Your bank KYC expires in 2 hours! Click sbi-kyc-update.xyz.”',
         redFlagHi: '“तुरंत सूचना: आपका KYC 2 घंटे में बंद होगा! sbi-kyc-update.xyz पर क्लिक करें।”',
         safeEn: 'No bank, police, or govt agency calls asking for an OTP. Always type official URLs yourself.',
-        safeHi: 'कोई भी बैंक, पुलिस या सरकारी संस्था फ़ोन पर OTP नहीं मांगती। आधिकारिक वेबसाइट खुद टाइप करके खोलें।',
-        pointsEn: ['Inspect spelling carefully: scammers use fake domains like <code>.xyz</code> or <code>.top</code>.', 'Urgency panic is a classic scammer tactic — pause and verify.'],
-        pointsHi: ['लिंक की स्पेलिंग ध्यान से देखें: ठग <code>.xyz</code> या <code>.top</code> जैसे नकली डोमेन का उपयोग करते हैं।', 'जल्दबाज़ी या डर पैदा करना ठगों की चाल है — रुकें और जांचें।'],
+        safeHi: 'कोई भी बैंक, पुलिस या सरकारी संस्था फ़ोन पर OTP नहीं मांगती।',
+        pointsEn: ['Inspect spelling carefully: scammers use fake domains like .xyz or .top.', 'Urgency panic is a classic scammer tactic.'],
+        pointsHi: ['लिंक की स्पेलिंग ध्यान से देखें।', 'जल्दबाज़ी पैदा करना ठगों की चाल है।'],
         checkpoints: [
-          {
-            level: 'medium',
-            qEn: 'You get an SMS “KYC expires in 2 hours” with a shortened link. Best action?',
-            qHi: 'शॉर्ट लिंक के साथ “2 घंटे में KYC बंद” का SMS आता है। सही कदम?',
-            optsEn: ['Click link and enter net-banking password', 'Ignore link & check KYC inside official bank app', 'Reply STOP with your account number'],
-            optsHi: ['लिंक खोलकर पासवर्ड डालें', 'लिंक छोड़ें और आधिकारिक ऐप में जांचें', 'अकाउंट नंबर के साथ STOP भेजें'],
-            answer: 1
-          },
-          {
-            level: 'medium',
-            qEn: 'An SMS says “Transaction OTP” for ₹0.00 to “activate card mandate”. What does this usually authorize?',
-            qHi: 'SMS में “कार्ड मैंडेट चालू करने” के लिए ₹0.00 का OTP है। यह आमतौर पर क्या करता है?',
-            optsEn: ['Recurring auto-debit / e-mandate setup', 'Account freeze protection', 'Free reward points'],
-            optsHi: ['ऑटो-डेबिट / e-mandate सेटअप', 'खाता फ्रीज़ सुरक्षा', 'मुफ्त रिवॉर्ड पॉइंट्स'],
-            answer: 0
-          }
+          { level: 'medium', qEn: 'You get an SMS “KYC expires in 2 hours” with a shortened link. Best action?', qHi: 'शॉर्ट लिंक के साथ “2 घंटे में KYC बंद” का SMS आता है। सही कदम?', optsEn: ['Click link & enter password', 'Ignore link & check official bank app', 'Reply with account number'], optsHi: ['लिंक खोलें', 'आधिकारिक ऐप में जांचें', 'अकाउंट नंबर भेजें'], answer: 1 },
+          { level: 'medium', qEn: 'An SMS says “Transaction OTP” for ₹0.00 to “activate card mandate”. What does this do?', qHi: '₹0.00 का “कार्ड मैंडेट” OTP आमतौर पर क्या करता है?', optsEn: ['Recurring auto-debit / e-mandate setup', 'Account freeze protection', 'Free rewards'], optsHi: ['ऑटो-डेबिट / e-mandate सेटअप', 'खाता सुरक्षा', 'मुफ्त रिवॉर्ड'], answer: 0 }
         ]
       },
       {
         id: 3, icon: 'lock', shortEn: '3. Social Privacy', shortHi: '3. सोशल गोपनीयता',
         titleEn: 'Module 3: Social Media & WhatsApp Privacy', titleHi: 'मॉड्यूल 3: सोशल मीडिया और WhatsApp गोपनीयता',
-        redFlagEn: '“Earn ₹5,000 daily by liking YouTube videos! Download this APK app and join Telegram.”',
-        redFlagHi: '“YouTube वीडियो लाइक करके रोज ₹5,000 कमाएं! यह APK ऐप डाउनलोड करें।”',
-        safeEn: 'Enable Two-Step Verification (6-digit PIN) on WhatsApp and Instagram, and never install unknown APKs.',
+        redFlagEn: '“Earn ₹5,000 daily by liking YouTube videos! Download this APK app.”',
+        redFlagHi: '“YouTube वीडियो लाइक करके रोज ₹5,000 कमाएं! यह APK डाउनलोड करें।”',
+        safeEn: 'Enable Two-Step Verification on WhatsApp and Instagram, and never install unknown APKs.',
         safeHi: 'WhatsApp और Instagram पर Two-Step Verification चालू रखें और अनजान APK इंस्टॉल न करें।',
-        pointsEn: ['Keep profile privacy set to “My Contacts” / “Private”.', 'Report fake profiles immediately and never pay extortionists.'],
-        pointsHi: ['प्रोफाइल प्राइवेसी को “My Contacts” / “Private” रखें।', 'नकली प्रोफाइल तुरंत रिपोर्ट करें और ब्लैकमेल करने वालों को पैसे न दें।'],
+        pointsEn: ['Keep profile privacy set to “Private”.', 'Report fake profiles immediately.'],
+        pointsHi: ['प्रोफाइल प्राइवेसी को “Private” रखें।', 'नकली प्रोफाइल तुरंत रिपोर्ट करें।'],
         checkpoints: [
-          {
-            level: 'tough',
-            qEn: 'A caller tells you to install a screen-sharing/remote app to “fix failed NEFT”. Biggest risk?',
-            qHi: 'कॉलर “NEFT ठीक करने” के लिए स्क्रीन-शेयरिंग ऐप इंस्टॉल करने को कहता है। सबसे बड़ा खतरा?',
-            optsEn: ['Live capture of banking apps, SMS OTPs & PINs', 'Slightly slower battery', 'Auto-logout from Gmail'],
-            optsHi: ['बैंकिंग ऐप, SMS OTP और PIN का लाइव चोरी होना', 'बैटरी थोड़ी जल्दी खत्म होना', 'Gmail से लॉगआउट होना'],
-            answer: 0
-          },
-          {
-            level: 'tough',
-            qEn: 'A friend’s hacked account messages “Urgent medical emergency, send ₹8,000 to this new UPI.” Best verification?',
-            qHi: 'दोस्त के हैक अकाउंट से “इमरजेंसी के लिए ₹8,000 भेजें” मैसेज आता है। सही जांच?',
-            optsEn: ['Call the friend on their known voice number first', 'Pay half now and ask later', 'Reply asking for their PAN'],
-            optsHi: ['पहले दोस्त के पुराने नंबर पर कॉल करके पुष्टि करें', 'आधे पैसे भेज दें', 'PAN मांगें'],
-            answer: 0
-          }
+          { level: 'tough', qEn: 'A caller asks you to install a screen-sharing app to “fix failed NEFT”. Biggest risk?', qHi: 'कॉलर स्क्रीन-शेयरिंग ऐप इंस्टॉल करने को कहता है। सबसे बड़ा खतरा?', optsEn: ['Live capture of banking apps, OTPs & PINs', 'Slow battery', 'Gmail logout'], optsHi: ['बैंकिंग ऐप, OTP और PIN की चोरी', 'बैटरी खत्म', 'Gmail लॉगआउट'], answer: 0 },
+          { level: 'tough', qEn: 'A friend’s hacked account asks for ₹8,000 urgently. Best verification?', qHi: 'दोस्त के हैक अकाउंट से ₹8,000 मांगे जाते हैं। सही जांच?', optsEn: ['Call the friend on their known voice number first', 'Pay half now', 'Ask for PAN'], optsHi: ['पहले दोस्त को कॉल करके पुष्टि करें', 'आधे पैसे भेजें', 'PAN मांगें'], answer: 0 }
         ]
       },
       {
         id: 4, icon: 'key-round', shortEn: '4. Passwords & 1930', shortHi: '4. पासवर्ड और 1930',
         titleEn: 'Module 4: Strong Passwords & Cyber Helpline 1930', titleHi: 'मॉड्यूल 4: मजबूत पासवर्ड और साइबर हेल्पलाइन 1930',
-        redFlagEn: '“Using simple passwords like yourname123 for every app, and waiting 3 days to report fraud.”',
-        redFlagHi: '“सभी ऐप में yourname123 पासवर्ड रखना और ठगी के बाद 3 दिन इंतजार करना।”',
-        safeEn: 'Use strong passphrases (12+ mixed characters). If scammed, dial 1930 immediately and report on cybercrime.gov.in.',
+        redFlagEn: '“Using simple passwords like yourname123 for every app.”',
+        redFlagHi: '“सभी ऐप में yourname123 पासवर्ड रखना।”',
+        safeEn: 'Use strong passphrases (12+ chars). If scammed, dial 1930 immediately.',
         safeHi: 'मजबूत पासवर्ड रखें। ठगी होने पर तुरंत 1930 पर कॉल करें।',
-        pointsEn: ['The first 2 hours (“Golden Hour”) after online fraud are critical.', 'Keep transaction IDs and screenshots ready for <strong>cybercrime.gov.in</strong>.'],
-        pointsHi: ['ठगी के बाद के पहले 2 घंटे (“गोल्डन आवर”) सबसे महत्वपूर्ण होते हैं।', '<strong>cybercrime.gov.in</strong> के लिए स्क्रीनशॉट संभाल कर रखें।'],
+        pointsEn: ['The first 2 hours (“Golden Hour”) are critical.', 'Report at cybercrime.gov.in.'],
+        pointsHi: ['पहले 2 घंटे (“गोल्डन आवर”) सबसे महत्वपूर्ण होते हैं।', 'cybercrime.gov.in पर रिपोर्ट करें।'],
         checkpoints: [
-          {
-            level: 'core',
-            qEn: 'What is India’s official toll-free helpline number to report financial cyber fraud immediately?',
-            qHi: 'वित्तीय साइबर धोखाधड़ी की तुरंत शिकायत के लिए भारत का आधिकारिक टोल-फ्री नंबर क्या है?',
-            optsEn: ['1930', '1234', '9999'],
-            optsHi: ['1930', '1234', '9999'],
-            answer: 0
-          },
-          {
-            level: 'core',
-            qEn: 'Which website is India’s official portal for reporting cybercrime complaints online?',
-            qHi: 'ऑनलाइन साइबर अपराध की शिकायत दर्ज करने के लिए भारत का आधिकारिक पोर्टल कौन सा है?',
-            optsEn: ['cybercrime.gov.in', 'free-loans-india.xyz', 'upi-refund-help.top'],
-            optsHi: ['cybercrime.gov.in', 'free-loans-india.xyz', 'upi-refund-help.top'],
-            answer: 0
-          }
+          { level: 'core', qEn: 'India’s official toll-free helpline to report financial cyber fraud?', qHi: 'वित्तीय साइबर धोखाधड़ी का आधिकारिक टोल-फ्री नंबर?', optsEn: ['1930', '1234', '9999'], optsHi: ['1930', '1234', '9999'], answer: 0 },
+          { level: 'core', qEn: 'Official website for reporting cybercrime complaints online?', qHi: 'ऑनलाइन साइबर अपराध शिकायत का आधिकारिक पोर्टल?', optsEn: ['cybercrime.gov.in', 'free-loans.xyz', 'upi-help.top'], optsHi: ['cybercrime.gov.in', 'free-loans.xyz', 'upi-help.top'], answer: 0 }
         ]
       }
     ];
 
     const SIM_CASES = [
-      { id: 'sim1', tag: 'Easy', prompt: 'SMS: "Your KYC expires today. Click bit.ly/bank-verify to avoid block."', choices: ['Open link & enter bank info', 'Ignore & verify in official bank app'], correct: 1, why: 'Banks never ask for KYC via shortened SMS links.' },
-      { id: 'sim2', tag: 'Medium', prompt: 'Call: "Digital arrest alert! Pay ₹25,000 fine via UPI right now."', choices: ['Disconnect & verify via 1930 / police', 'Pay immediately to avoid arrest'], correct: 0, why: 'Police/courts never conduct digital arrest over video calls.' },
-      { id: 'sim3', tag: 'Tough', prompt: 'WhatsApp APK: "PM_Kisan_Update.apk — install to check ₹6,000 status."', choices: ['Delete & warn family; never sideload APKs', 'Install to check status'], correct: 0, why: 'Malicious APKs can hijack SMS OTPs and banking sessions.' },
-      { id: 'sim4', tag: 'Easy', prompt: 'Marketplace buyer: "Scan this QR code with ₹1 to receive ₹4,000 advance."', choices: ['Refuse & block buyer', 'Scan QR to test'], correct: 0, why: 'Scanning a QR code sends money, it does not receive it.' }
+      { id: 'sim1', tag: 'Easy', prompt: 'SMS: "Your KYC expires today. Click bit.ly/bank-verify."', choices: ['Open link & enter bank info', 'Ignore & verify in official bank app'], correct: 1, why: 'Banks never ask for KYC via shortened SMS links.' },
+      { id: 'sim2', tag: 'Medium', prompt: 'Call: "Digital arrest alert! Pay ₹25,000 fine via UPI right now."', choices: ['Disconnect & verify via 1930 / police', 'Pay immediately'], correct: 0, why: 'Police/courts never conduct digital arrest over calls.' },
+      { id: 'sim3', tag: 'Tough', prompt: 'WhatsApp APK: "PM_Kisan_Update.apk — install to check status."', choices: ['Delete & warn family; never sideload APKs', 'Install APK'], correct: 0, why: 'Malicious APKs can hijack SMS OTPs.' },
+      { id: 'sim4', tag: 'Easy', prompt: 'Buyer: "Scan this QR code to receive ₹4,000 advance."', choices: ['Refuse & block buyer', 'Scan QR'], correct: 0, why: 'Scanning a QR sends money, it does not receive it.' }
     ];
 
-    // ---------------------------------------------------------
-    // 3. Storage Keys & Helpers
-    // ---------------------------------------------------------
     const LOG_KEY = 'cybersuraksha_evidence_logs_v2';
     const BATCH_KEY = 'cybersuraksha_batch_logs_v2';
     const WORKSHOP_KEY = 'cybersuraksha_workshops_v2';
     const SIM_KEY = 'cybersuraksha_sim_answers_v2';
-    const COOKIE_KEY = 'cybersuraksha_cookie_consent_v2';
     const WINDOW_KEY = 'cybersuraksha_window_end_v2';
     const TIMER_STATE_KEY = 'cybersuraksha_timer_state_v2';
     const PROGRESS_SESSION_KEY = 'cybersuraksha_lesson_progress_v4';
     const CERTIFICATE_TEMPLATE_SRC = './certificate-template.png';
 
+    // Exact Slot Coordinates for the new 12-box Blank Template (1536x1024 scaled)
     const CERT_LAYOUT = {
-      mainName: { x: 768, y: 392, maxWidth: 760, font: "italic 700 62px 'Georgia', serif", color: '#0b1938' },
-      stripName: { x: 212, y: 662, maxWidth: 235, font: "700 22px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
-      stripAffiliation: { x: 535, y: 662, maxWidth: 265, font: "600 20px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
-      stripId: { x: 862, y: 662, maxWidth: 240, font: "800 22px monospace", color: '#0f172a' },
-      stripDate: { x: 1245, y: 662, maxWidth: 360, font: "700 20px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
-      verifyBoxId: { x: 455, y: 848, maxWidth: 250, font: "800 22px monospace", color: '#0f172a' }
+      name: { x: 768, y: 468, maxWidth: 820, font: "700 48px 'Plus Jakarta Sans', sans-serif", color: '#0B1120' },
+      school: { x: 350, y: 826, maxWidth: 480, font: "700 22px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
+      batch: { x: 260, y: 868, maxWidth: 200, font: "600 20px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
+      date: { x: 645, y: 868, maxWidth: 240, font: "700 20px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
+      idBoxesStart: { x: 282, y: 912, step: 35.5, font: "800 22px monospace", color: '#0B1120' },
+      qr: { x: 1320, y: 540, size: 145 }
     };
 
     let currentLang = 'en';
@@ -967,38 +718,17 @@
     let cachedTemplateImg = null;
     const adminBus = ('BroadcastChannel' in window) ? new BroadcastChannel('cybersuraksha_live_control_v2') : null;
 
-    function getTotalCheckpointsCount() {
-      return modules.reduce((sum, m) => sum + m.checkpoints.length, 0);
-    }
-    function getSolvedCheckpointsCount() {
-      return modules.reduce((sum, m) => sum + (solvedCheckpoints[m.id]?.size || 0), 0);
-    }
-
-    function readJson(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch { return fallback; }
-    }
-    function writeJson(key, value) {
-      localStorage.setItem(key, JSON.stringify(value));
-    }
+    const getTotalCheckpointsCount = () => modules.reduce((sum, m) => sum + m.checkpoints.length, 0);
+    const getSolvedCheckpointsCount = () => modules.reduce((sum, m) => sum + (solvedCheckpoints[m.id]?.size || 0), 0);
+    const readJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
+    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
     const getLogs = () => readJson(LOG_KEY, []);
     const saveLogs = (logs) => { writeJson(LOG_KEY, logs); updateLiveCounters(); };
     const getBatches = () => readJson(BATCH_KEY, []);
     const saveBatches = (b) => { writeJson(BATCH_KEY, b); renderBatchSection(); updateLiveCounters(); };
-    const getWorkshops = () => {
-      const existing = localStorage.getItem(WORKSHOP_KEY);
-      if (!existing) {
-        const seed = [{
-          id: 'WS-DEMO-1', school: 'Model High School, Ranchi', author: 'Anjali Verma',
-          students: 42, caption: 'Live classroom session on UPI collect requests, OTP sharing, and 1930 helpline.',
-          mediaType: 'none', mediaData: '', videoLink: '', status: 'approved', timestamp: new Date().toLocaleDateString('en-IN')
-        }];
-        writeJson(WORKSHOP_KEY, seed);
-        return seed;
-      }
-      return readJson(WORKSHOP_KEY, []);
-    };
-    const saveWorkshops = (ws) => { writeJson(WORKSHOP_KEY, ws); renderWorkshopWall(); };
+    const getWorkshops = () => readJson(WORKSHOP_KEY, []);
+    const saveWorkshops = (ws) => { writeJson(WORKSHOP_KEY, ws); renderWorkshopSlider(); };
 
     function getTotalTrainedCount() {
       const indiv = getLogs().length;
@@ -1011,30 +741,21 @@
       document.getElementById('header-count').textContent = count;
       document.getElementById('hero-verified-count').textContent = count;
       document.getElementById('mob-count').textContent = `${count}/1551`;
-      const pct = Math.min(100, Math.max(2, Math.round((count / 1551) * 100)));
-      document.getElementById('hero-target-bar').style.width = `${pct}%`;
+      document.getElementById('hero-target-bar').style.width = `${Math.min(100, Math.max(2, Math.round((count / 1551) * 100)))}%`;
     }
 
     function persistProgress() {
-      try {
-        const cpsObj = {};
-        Object.keys(solvedCheckpoints).forEach(k => { cpsObj[k] = Array.from(solvedCheckpoints[k]); });
-        sessionStorage.setItem(PROGRESS_SESSION_KEY, JSON.stringify({
-          idx: currentModuleIdx,
-          done: Array.from(completedModules),
-          cps: cpsObj
-        }));
-      } catch {}
+      const cpsObj = {};
+      Object.keys(solvedCheckpoints).forEach(k => { cpsObj[k] = Array.from(solvedCheckpoints[k]); });
+      sessionStorage.setItem(PROGRESS_SESSION_KEY, JSON.stringify({ idx: currentModuleIdx, done: Array.from(completedModules), cps: cpsObj }));
     }
     function restoreProgress() {
       try {
         const raw = JSON.parse(sessionStorage.getItem(PROGRESS_SESSION_KEY) || 'null');
         if (raw) {
           if (Array.isArray(raw.done)) raw.done.forEach(id => completedModules.add(id));
-          if (raw.cps && typeof raw.cps === 'object') {
-            Object.keys(raw.cps).forEach(k => { solvedCheckpoints[k] = new Set(raw.cps[k]); });
-          }
-          if (typeof raw.idx === 'number' && raw.idx >= 0 && raw.idx < modules.length) currentModuleIdx = raw.idx;
+          if (raw.cps) Object.keys(raw.cps).forEach(k => { solvedCheckpoints[k] = new Set(raw.cps[k]); });
+          if (typeof raw.idx === 'number') currentModuleIdx = raw.idx;
         }
       } catch {}
     }
@@ -1044,34 +765,13 @@
       showToast(document.body.classList.contains('projector-mode') ? 'Projector Mode ON' : 'Projector Mode OFF');
     }
 
-    // ---------------------------------------------------------
-    // 4. Toast Notification System
-    // ---------------------------------------------------------
     let toastTimer;
-    function showToast(message) {
+    function showToast(msg) {
       const el = document.getElementById('toast');
-      document.getElementById('toast-text').textContent = message;
+      document.getElementById('toast-text').textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
-    }
-
-    // ---------------------------------------------------------
-    // 5. 24-Hour Countdown Timer
-    // ---------------------------------------------------------
-    function renderTimerBadge(isRunning) {
-      const badge = document.getElementById('window-status-badge');
-      const dot = document.getElementById('window-dot');
-      const t = i18n[currentLang];
-      if (isRunning) {
-        badge.textContent = t.windowActive;
-        badge.className = 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-      } else {
-        badge.textContent = t.windowPaused;
-        badge.className = 'bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-      }
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     function initTimer() {
@@ -1080,105 +780,56 @@
         let raw = null;
         try { raw = JSON.parse(localStorage.getItem(TIMER_STATE_KEY) || 'null'); } catch {}
         let remainingMs = fallbackMs, isRunning = false;
-
         if (raw && typeof raw.running === 'boolean') {
           isRunning = raw.running;
-          remainingMs = raw.running && raw.endTime ? Math.max(0, Number(raw.endTime) - Date.now()) : (typeof raw.remainingMs === 'number' ? raw.remainingMs : fallbackMs);
-        } else {
-          const legacyRaw = localStorage.getItem(WINDOW_KEY);
-          const endTime = Number(legacyRaw || 0);
-          if (legacyRaw !== 'PAUSED' && endTime > Date.now()) { isRunning = true; remainingMs = endTime - Date.now(); }
+          remainingMs = raw.running && raw.endTime ? Math.max(0, Number(raw.endTime) - Date.now()) : (raw.remainingMs || fallbackMs);
         }
-
-        renderTimerBadge(isRunning);
+        const badge = document.getElementById('window-status-badge');
+        badge.textContent = isRunning ? i18n[currentLang].windowActive : i18n[currentLang].windowPaused;
         document.getElementById('timer-hours').textContent = String(Math.floor(remainingMs / 3600000)).padStart(2, '0');
         document.getElementById('timer-minutes').textContent = String(Math.floor((remainingMs % 3600000) / 60000)).padStart(2, '0');
         document.getElementById('timer-seconds').textContent = String(Math.floor((remainingMs % 60000) / 1000)).padStart(2, '0');
       }
       tick();
       setInterval(tick, 1000);
-
-      window.addEventListener('storage', (ev) => {
-        if (ev.key === LOG_KEY || ev.key === BATCH_KEY) updateLiveCounters();
-        if (ev.key === TIMER_STATE_KEY || ev.key === WINDOW_KEY) tick();
-      });
-
-      if (adminBus) {
-        adminBus.onmessage = (ev) => {
-          if (ev.data?.type === 'LOGS_UPDATED') { updateLiveCounters(); renderBatchSection(); renderWorkshopWall(); showToast('Evidence log synced from Admin Panel.'); }
-          if (ev.data?.type === 'TIMER_UPDATED') { tick(); showToast('24-hour timer synced from Admin Panel.'); }
-        };
-      }
     }
 
-    // ---------------------------------------------------------
-    // 6. Language Switching
-    // ---------------------------------------------------------
     function setLanguage(lang) {
       currentLang = lang;
-      const enBtn = document.getElementById('lang-en');
-      const hiBtn = document.getElementById('lang-hi');
-      if (lang === 'en') {
-        enBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-navy text-white shadow-sm';
-        hiBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-navy';
-      } else {
-        hiBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-navy text-white shadow-sm';
-        enBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-navy';
-      }
-
       document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+        const k = el.getAttribute('data-i18n');
+        if (i18n[lang][k]) el.innerHTML = i18n[lang][k];
       });
-
-      renderTabs();
-      renderModule();
+      renderTabs(); renderModule();
       if (lastCertData) renderCertificateCanvas(lastCertData);
-      showToast(lang === 'en' ? 'Language switched to English' : 'भाषा हिंदी में बदल गई है');
     }
 
-    // ---------------------------------------------------------
-    // 7. Modules & Checkpoints
-    // ---------------------------------------------------------
     function renderTabs() {
-      const container = document.getElementById('module-tabs');
-      container.innerHTML = modules.map((m, idx) => {
+      document.getElementById('module-tabs').innerHTML = modules.map((m, idx) => {
         const done = completedModules.has(m.id);
         const solvedN = solvedCheckpoints[m.id]?.size || 0;
         const active = idx === currentModuleIdx;
         const unlocked = idx === 0 || completedModules.has(modules[idx - 1].id);
         let cls = 'px-3 py-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ';
         if (active) cls += 'bg-navy text-white border-navy shadow-md';
-        else if (done) cls += 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100';
+        else if (done) cls += 'bg-emerald-50 text-emerald-800 border-emerald-200';
         else if (unlocked) cls += 'bg-white text-slate-700 border-slate-200 hover:border-royal';
         else cls += 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed opacity-70';
-        return `<button onclick="selectModule(${idx})" ${!unlocked ? 'disabled' : ''} class="${cls}">${done ? '✓ ' : ''}${currentLang === 'en' ? m.shortEn : m.shortHi} <span class="opacity-75 text-[10px]">(${solvedN}/${m.checkpoints.length})</span></button>`;
+        return `<button onclick="selectModule(${idx})" ${!unlocked ? 'disabled' : ''} class="${cls}">${done ? '✓ ' : ''}${currentLang === 'en' ? m.shortEn : m.shortHi} (${solvedN}/${m.checkpoints.length})</button>`;
       }).join('');
     }
 
     function selectModule(idx) {
       if (idx > 0 && !completedModules.has(modules[idx - 1].id)) return;
-      currentModuleIdx = idx;
-      persistProgress();
-      renderTabs();
-      renderModule();
+      currentModuleIdx = idx; persistProgress(); renderTabs(); renderModule();
     }
 
     function updateLessonProgress() {
-      const totalQ = getTotalCheckpointsCount();
-      const solvedQ = getSolvedCheckpointsCount();
+      const totalQ = getTotalCheckpointsCount(), solvedQ = getSolvedCheckpointsCount();
       const pct = totalQ ? Math.round((solvedQ / totalQ) * 100) : 0;
-      const bar = document.getElementById('progress-bar');
-      bar.style.width = `${pct}%`;
-      bar.classList.toggle('progress-glow', pct === 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
       document.getElementById('progress-badge').textContent = `${pct}%`;
       document.getElementById('checkpoints-total-badge').textContent = `${solvedQ} / ${totalQ} Qs`;
-    }
-
-    function getQuestionNumber(moduleIdx, cpIdx) {
-      let n = 1;
-      for (let i = 0; i < moduleIdx; i++) n += modules[i].checkpoints.length;
-      return n + cpIdx;
     }
 
     function renderModule() {
@@ -1187,126 +838,59 @@
       const modSet = solvedCheckpoints[m.id] || new Set();
       const solvedAll = completedModules.has(m.id);
       const isLast = currentModuleIdx === modules.length - 1;
-      const title = currentLang === 'en' ? m.titleEn : m.titleHi;
-      const redFlag = currentLang === 'en' ? m.redFlagEn : m.redFlagHi;
-      const safe = currentLang === 'en' ? m.safeEn : m.safeHi;
-      const points = currentLang === 'en' ? m.pointsEn : m.pointsHi;
 
       const cpsHtml = m.checkpoints.map((cp, cpIdx) => {
         const isSolved = modSet.has(cpIdx);
         const isWrong = !!wrongCheckpoint[`${m.id}-${cpIdx}`] && !isSolved;
-        const qText = currentLang === 'en' ? cp.qEn : cp.qHi;
         const opts = currentLang === 'en' ? cp.optsEn : cp.optsHi;
-        const qNum = getQuestionNumber(currentModuleIdx, cpIdx);
-
-        let badgeCls = 'bg-blue-100 text-royal';
-        let badgeTxt = currentLang === 'en' ? 'EASY' : 'आसान';
-        if (cp.level === 'tough') {
-          badgeCls = 'bg-red-100 text-red-800 border border-red-200';
-          badgeTxt = currentLang === 'en' ? 'TOUGH' : 'कठिन';
-        } else if (cp.level === 'medium') {
-          badgeCls = 'bg-amber-100 text-amber-800 border border-amber-200';
-          badgeTxt = currentLang === 'en' ? 'MEDIUM' : 'मध्यम';
-        }
-
         return `
-          <div id="cp-box-${m.id}-${cpIdx}" class="bg-slate-50 border ${isSolved ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'} rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${badgeCls}">Q${qNum} • ${badgeTxt}</span>
-              ${isSolved ? '<span class="text-[11px] font-extrabold text-emerald-700">✓ Passed</span>' : ''}
-            </div>
-            <p class="font-bold text-navy text-sm sm:text-base mb-3">${qText}</p>
+          <div id="cp-box-${m.id}-${cpIdx}" class="bg-slate-50 border ${isSolved ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'} rounded-2xl p-4">
+            <p class="font-bold text-navy text-sm mb-3">${currentLang === 'en' ? cp.qEn : cp.qHi}</p>
             <div class="space-y-2">
               ${opts.map((opt, optIdx) => {
-                let cls = 'w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold transition ';
-                if (isSolved && optIdx === cp.answer) cls += 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                let cls = 'w-full text-left px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition ';
+                if (isSolved && optIdx === cp.answer) cls += 'bg-emerald-600 text-white border-emerald-600';
                 else if (isSolved) cls += 'bg-white text-slate-400 border-slate-200 opacity-70';
-                else cls += 'bg-white hover:border-royal hover:bg-blue-50/60 text-slate-800 border-slate-300 active:scale-[0.99]';
+                else cls += 'bg-white hover:border-royal text-slate-800 border-slate-300';
                 return `<button onclick="checkAnswer(${m.id}, ${cpIdx}, ${optIdx})" ${isSolved ? 'disabled' : ''} class="${cls}">${opt}</button>`;
               }).join('')}
             </div>
-            <p class="mt-2.5 text-xs font-bold ${isSolved ? 'text-emerald-700' : (isWrong ? 'text-red-600' : 'hidden')}">
-              ${isSolved ? '✓ ' + t.correctMsg : (isWrong ? '✗ ' + t.wrongMsg : '')}
-            </p>
+            <p class="mt-2 text-xs font-bold ${isSolved ? 'text-emerald-700' : (isWrong ? 'text-red-600' : 'hidden')}">${isSolved ? '✓ ' + t.correctMsg : (isWrong ? '✗ ' + t.wrongMsg : '')}</p>
           </div>
         `;
       }).join('');
 
       document.getElementById('module-container').innerHTML = `
-        <div class="flex items-center justify-between gap-2 mb-4">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-blue-50 text-royal flex items-center justify-center"><i data-lucide="${m.icon}" class="w-4 h-4"></i></div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-royal">Module ${m.id} / ${modules.length}</span>
-          </div>
-          <span class="${solvedAll ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'} text-[11px] font-extrabold px-3 py-1 rounded-full">
-            ${solvedAll ? '✓ Completed' : `${modSet.size} / ${m.checkpoints.length} Passed`}
-          </span>
+        <h3 class="text-xl sm:text-2xl font-extrabold text-navy mb-4">${currentLang === 'en' ? m.titleEn : m.titleHi}</h3>
+        <div class="grid sm:grid-cols-2 gap-3 mb-5">
+          <div class="bg-red-50 border border-red-200 rounded-2xl p-4"><div class="text-red-700 font-extrabold text-xs mb-1">${t.redFlagTitle}</div><p class="text-xs sm:text-sm text-red-900">${currentLang === 'en' ? m.redFlagEn : m.redFlagHi}</p></div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4"><div class="text-emerald-800 font-extrabold text-xs mb-1">${t.safeTitle}</div><p class="text-xs sm:text-sm text-emerald-950">${currentLang === 'en' ? m.safeEn : m.safeHi}</p></div>
         </div>
-        <h3 class="text-xl sm:text-2xl font-extrabold text-navy mb-5">${title}</h3>
-        <div class="grid sm:grid-cols-2 gap-3.5 mb-5">
-          <div class="bg-red-50/70 border border-red-200 rounded-2xl p-4">
-            <div class="flex items-center gap-1.5 text-red-700 font-extrabold text-xs uppercase tracking-wider mb-1.5"><i data-lucide="alert-triangle" class="w-4 h-4"></i><span>${t.redFlagTitle}</span></div>
-            <p class="text-xs sm:text-sm text-red-900/90 leading-relaxed">${redFlag}</p>
-          </div>
-          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
-            <div class="flex items-center gap-1.5 text-emerald-800 font-extrabold text-xs uppercase tracking-wider mb-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i><span>${t.safeTitle}</span></div>
-            <p class="text-xs sm:text-sm text-emerald-950/90 leading-relaxed">${safe}</p>
-          </div>
-        </div>
-        <ul class="space-y-2.5 text-sm text-slate-700 mb-6">
-          ${points.map(p => `<li class="flex items-start gap-2.5"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-royal shrink-0"></span><span>${p}</span></li>`).join('')}
-        </ul>
-        <div class="space-y-4">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${t.checkpointLabel} (${modSet.size}/${m.checkpoints.length})</div>
-          ${cpsHtml}
-        </div>
-        ${solvedAll ? `<div class="mt-6 flex justify-end"><button onclick="${isLast ? 'unlockCertificate()' : 'goNextModule()'}" class="bg-royal hover:bg-blue-700 text-white font-extrabold px-6 py-3 rounded-xl shadow-md transition text-sm">${isLast ? t.unlockCertBtn : t.nextModuleBtn}</button></div>` : ''}
+        <div class="space-y-3">${cpsHtml}</div>
+        ${solvedAll ? `<div class="mt-6 flex justify-end"><button onclick="${isLast ? 'unlockCertificate()' : 'goNextModule()'}" class="bg-royal hover:bg-blue-700 text-white font-extrabold px-6 py-3 rounded-xl shadow-md text-sm">${isLast ? t.unlockCertBtn : t.nextModuleBtn}</button></div>` : ''}
       `;
       if (window.lucide) lucide.createIcons();
     }
 
     function checkAnswer(moduleId, cpIdx, optionIdx) {
       const m = modules.find(x => x.id === moduleId);
-      const cp = m.checkpoints[cpIdx];
-      const t = i18n[currentLang];
       if (!solvedCheckpoints[moduleId]) solvedCheckpoints[moduleId] = new Set();
-
-      if (optionIdx === cp.answer) {
+      if (optionIdx === m.checkpoints[cpIdx].answer) {
         solvedCheckpoints[moduleId].add(cpIdx);
         delete wrongCheckpoint[`${moduleId}-${cpIdx}`];
-        if (solvedCheckpoints[moduleId].size === m.checkpoints.length) {
-          completedModules.add(moduleId);
-          showToast(`Module ${moduleId} completed!`);
-        } else {
-          showToast(t.correctMsg);
-        }
-        persistProgress();
-        updateLessonProgress();
-        renderTabs();
-        renderModule();
+        if (solvedCheckpoints[moduleId].size === m.checkpoints.length) completedModules.add(moduleId);
+        persistProgress(); updateLessonProgress(); renderTabs(); renderModule();
       } else {
         wrongCheckpoint[`${moduleId}-${cpIdx}`] = true;
         renderModule();
-        const box = document.getElementById(`cp-box-${moduleId}-${cpIdx}`);
-        if (box) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
       }
     }
 
-    function goNextModule() {
-      if (currentModuleIdx < modules.length - 1) {
-        currentModuleIdx++; persistProgress(); renderTabs(); renderModule();
-        document.getElementById('lesson-section').scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-
-    function unlockCertificate() {
-      const sec = document.getElementById('certificate-section');
-      sec.classList.remove('hidden'); sec.scrollIntoView({ behavior: 'smooth' });
-      launchConfetti(); showToast('Certificate Unlocked! Enter your details below.');
-    }
+    function goNextModule() { if (currentModuleIdx < modules.length - 1) { currentModuleIdx++; persistProgress(); renderTabs(); renderModule(); } }
+    function unlockCertificate() { const s = document.getElementById('certificate-section'); s.classList.remove('hidden'); s.scrollIntoView({ behavior: 'smooth' }); launchConfetti(); }
 
     // ---------------------------------------------------------
-    // 8. Template-Backed Certificate Canvas & Exports
+    // Certificate Template + 12-Box ID + UNIQUE QR CODE
     // ---------------------------------------------------------
     function loadTemplateImage() {
       if (cachedTemplateImg) return Promise.resolve(cachedTemplateImg);
@@ -1319,114 +903,195 @@
       });
     }
 
-    function drawSlot(ctx, text, slot, align = 'center') {
-      ctx.save(); ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = slot.color; ctx.font = slot.font;
-      ctx.fillText(text, slot.x, slot.y, slot.maxWidth); ctx.restore();
+    function generateQrCanvas(text, size) {
+      return new Promise((resolve) => {
+        const box = document.getElementById('qr-hidden-box');
+        box.innerHTML = '';
+        new QRCode(box, {
+          text,
+          width: size,
+          height: size,
+          colorDark: '#0B1120',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        setTimeout(() => {
+          const qrCanvas = box.querySelector('canvas');
+          if (qrCanvas) return resolve(qrCanvas);
+          const qrImg = box.querySelector('img');
+          resolve(qrImg || null);
+        }, 60);
+      });
     }
 
     async function renderCertificateCanvas(entry) {
       const canvas = document.getElementById('cert-template-canvas');
       const statusEl = document.getElementById('cert-template-status');
       const ctx = canvas.getContext('2d');
-      const affiliation = `${entry.school} • ${entry.city}`;
+
+      const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${encodeURIComponent(entry.id)}`;
+      const qrSource = await generateQrCanvas(verifyUrl, CERT_LAYOUT.qr.size);
+
       try {
         const bg = await loadTemplateImage();
-        canvas.width = bg.naturalWidth || 1536; canvas.height = bg.naturalHeight || 1024;
-        ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
-        drawSlot(ctx, entry.name, CERT_LAYOUT.mainName, 'center');
-        drawSlot(ctx, entry.name, CERT_LAYOUT.stripName, 'center');
-        drawSlot(ctx, affiliation, CERT_LAYOUT.stripAffiliation, 'center');
-        drawSlot(ctx, entry.id, CERT_LAYOUT.stripId, 'center');
-        drawSlot(ctx, entry.timestamp, CERT_LAYOUT.stripDate, 'center');
-        drawSlot(ctx, entry.id, CERT_LAYOUT.verifyBoxId, 'center');
-        if (statusEl) statusEl.textContent = `Verified ID: ${entry.id} • Rendered on ./certificate-template.png`;
+        canvas.width = bg.naturalWidth || 1536;
+        canvas.height = bg.naturalHeight || 1024;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
+
+        // Participant Name
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = CERT_LAYOUT.name.color;
+        ctx.font = CERT_LAYOUT.name.font;
+        ctx.fillText(entry.name, CERT_LAYOUT.name.x, CERT_LAYOUT.name.y, CERT_LAYOUT.name.maxWidth);
+
+        // School, Batch, Auto Date
+        ctx.textAlign = 'left';
+        ctx.font = CERT_LAYOUT.school.font;
+        ctx.fillText(`${entry.school}, ${entry.city}`, CERT_LAYOUT.school.x, CERT_LAYOUT.school.y, CERT_LAYOUT.school.maxWidth);
+
+        ctx.font = CERT_LAYOUT.batch.font;
+        ctx.fillText(entry.contact && entry.contact !== '-' ? entry.contact : 'Open', CERT_LAYOUT.batch.x, CERT_LAYOUT.batch.y, CERT_LAYOUT.batch.maxWidth);
+
+        ctx.font = CERT_LAYOUT.date.font;
+        ctx.fillText(entry.dateOnly, CERT_LAYOUT.date.x, CERT_LAYOUT.date.y, CERT_LAYOUT.date.maxWidth);
+
+        // 12-Character ID across 12 small boxes (e.g. CS-20260001)
+        ctx.textAlign = 'center';
+        ctx.font = CERT_LAYOUT.idBoxesStart.font;
+        const chars = String(entry.id).padEnd(12, ' ').slice(0, 12).split('');
+        chars.forEach((ch, i) => {
+          const cx = CERT_LAYOUT.idBoxesStart.x + i * CERT_LAYOUT.idBoxesStart.step;
+          ctx.fillText(ch.trim(), cx, CERT_LAYOUT.idBoxesStart.y);
+        });
+        ctx.restore();
+
+        // Draw Per-Certificate QR Code with white quiet border
+        if (qrSource) {
+          const { x, y, size } = CERT_LAYOUT.qr;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x - 10, y - 10, size + 20, size + 40);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x - 10, y - 10, size + 20, size + 40);
+          ctx.drawImage(qrSource, x, y, size, size);
+          ctx.fillStyle = '#0B1120';
+          ctx.font = '700 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('SCAN TO VERIFY', x + size / 2, y + size + 18);
+        }
+
+        if (statusEl) statusEl.innerHTML = `Verified ID: <strong class="font-mono text-navy">${entry.id}</strong> • Student #${entry.serial || '-'} • Scan QR to verify`;
       } catch {
+        // Fallback preview when certificate-template.png is missing
         canvas.width = 1536; canvas.height = 1024;
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = '#0B1120'; ctx.lineWidth = 18; ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
-        ctx.textAlign = 'center'; ctx.fillStyle = '#0B1120'; ctx.font = '800 54px sans-serif';
-        ctx.fillText('CyberSuraksha — Certificate of Completion', canvas.width / 2, 220);
-        ctx.font = 'italic 700 72px Georgia, serif'; ctx.fillText(entry.name, canvas.width / 2, 430);
-        ctx.font = '600 32px sans-serif'; ctx.fillStyle = '#334155'; ctx.fillText(affiliation, canvas.width / 2, 520);
-        ctx.font = '700 28px monospace'; ctx.fillStyle = '#2563EB'; ctx.fillText(`ID: ${entry.id} • ${entry.timestamp}`, canvas.width / 2, 660);
-        if (statusEl) statusEl.textContent = 'certificate-template.png not found yet — showing fallback preview.';
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1536, 1024);
+        ctx.strokeStyle = '#0B1120'; ctx.lineWidth = 14; ctx.strokeRect(30, 30, 1476, 964);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#0B1120'; ctx.font = '800 50px sans-serif';
+        ctx.fillText('CYBER SURAKSHA — CERTIFICATE', 768, 200);
+        ctx.font = '700 64px sans-serif'; ctx.fillText(entry.name, 768, 420);
+        ctx.font = '600 28px sans-serif'; ctx.fillText(`${entry.school}, ${entry.city}`, 768, 500);
+        ctx.font = '700 32px monospace'; ctx.fillStyle = '#2563EB'; ctx.fillText(`ID: ${entry.id}  |  Date: ${entry.dateOnly}`, 768, 600);
+        ctx.font = '700 24px sans-serif'; ctx.fillStyle = '#10B981'; ctx.fillText(`Verified Record #${entry.serial || 1}`, 768, 660);
+        if (qrSource) {
+          ctx.drawImage(qrSource, 690, 720, 156, 156);
+          ctx.fillStyle = '#0B1120'; ctx.font = '700 14px sans-serif';
+          ctx.fillText('SCAN QR TO VERIFY', 768, 900);
+        }
+        if (statusEl) statusEl.textContent = 'Add ./certificate-template.png in this folder for full background design.';
       }
     }
 
     async function generateCertificate(e) {
       e.preventDefault();
+      const btn = document.getElementById('gen-cert-btn');
+      btn.disabled = true;
+
       const name = document.getElementById('input-name').value.trim();
       const school = document.getElementById('input-school').value.trim();
       const city = document.getElementById('input-city').value.trim();
       const contact = document.getElementById('input-contact').value.trim();
-      if (!name || !school || !city) return;
+      if (!name || !school || !city) { btn.disabled = false; return; }
+
+      const now = new Date();
+      const dateOnly = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const readableTs = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+
+      let serial = getLogs().length + 1;
+      let id = `CS-2026${String(serial).padStart(4, '0')}`; // 12 chars
+
+      // Atomic Firebase Counter (prevents duplicate IDs across devices)
+      if (window.cloudSync?.nextCertificateSerial) {
+        try {
+          serial = await window.cloudSync.nextCertificateSerial();
+          id = `CS-2026${String(serial).padStart(4, '0')}`;
+        } catch {
+          showToast('Offline mode: using local serial ID.');
+        }
+      }
+
+      const totalQ = getTotalCheckpointsCount();
+      const entry = {
+        id,
+        serial,
+        name,
+        school,
+        city,
+        contact: contact || '-',
+        dateOnly,
+        timestamp: readableTs,
+        iso: now.toISOString(),
+        score: `100% (${totalQ}/${totalQ} Checkpoints)`
+      };
 
       const logs = getLogs();
-      const id = `CS-2026-${String(logs.length + 1).padStart(4, '0')}`;
-      const now = new Date();
-      const readableTs = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-      const totalQ = getTotalCheckpointsCount();
-      const entry = { id, name, school, city, contact: contact || '-', timestamp: readableTs, iso: now.toISOString(), score: `100% (${totalQ}/${totalQ} Checkpoints)` };
-      logs.push(entry); saveLogs(logs);
+      logs.push(entry);
+      saveLogs(logs);
+
       if (window.cloudSync?.saveCertificate) {
         window.cloudSync.saveCertificate(entry).catch(() => showToast('Saved locally; Firestore sync pending.'));
       }
       if (adminBus) adminBus.postMessage({ type: 'LOGS_UPDATED', payload: { count: getTotalTrainedCount() } });
-      lastCertData = entry;
 
+      lastCertData = entry;
       await renderCertificateCanvas(entry);
       document.getElementById('certificate-output').classList.remove('hidden');
       document.getElementById('certificate-output').scrollIntoView({ behavior: 'smooth' });
-      launchConfetti(); showToast(`Verified ID ${id} created & logged!`);
+      btn.disabled = false;
+      launchConfetti();
+      showToast(`Verified ID ${id} created with QR!`);
     }
 
     function downloadCertificatePng() {
       if (!lastCertData) return;
-      try {
-        const a = document.createElement('a');
-        a.href = document.getElementById('cert-template-canvas').toDataURL('image/png');
-        a.download = `${lastCertData.id}_CyberSuraksha_Certificate.png`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        showToast('Certificate PNG downloaded!');
-      } catch { showToast('Use Print / Save as PDF on local file:// preview.'); }
+      const a = document.createElement('a');
+      a.href = document.getElementById('cert-template-canvas').toDataURL('image/png');
+      a.download = `${lastCertData.id}_CyberSuraksha_Certificate.png`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast('Certificate PNG downloaded!');
     }
 
     function copyVerificationId() {
       if (!lastCertData) return;
-      const ta = document.createElement('textarea'); ta.value = lastCertData.id;
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast(`Copied ID: ${lastCertData.id}`); } catch {}
-      document.body.removeChild(ta);
-    }
-
-    function downloadProofTxt() {
-      if (!lastCertData) return;
-      const content = [
-        'CYBERSURAKSHA — VERIFIED COMPLETION PROOF',
-        `Name: ${lastCertData.name}`, `School: ${lastCertData.school}`, `City: ${lastCertData.city}`,
-        `ID: ${lastCertData.id}`, `Timestamp: ${lastCertData.timestamp}`, `Score: ${lastCertData.score}`
-      ].join('\n');
-      triggerDownload(`${lastCertData.id}_Proof.txt`, content, 'text/plain;charset=utf-8');
+      navigator.clipboard?.writeText(lastCertData.id).catch(() => {});
+      showToast(`Copied ID: ${lastCertData.id}`);
     }
 
     function shareAchievement() {
       if (!lastCertData) return;
-      const text = `I completed the CyberSuraksha Online Internet Safety Lesson (${lastCertData.score}, ID: ${lastCertData.id})!`;
-      if (navigator.share) navigator.share({ title: 'CyberSuraksha Certificate', text, url: window.location.href }).catch(() => {});
-      else {
-        const ta = document.createElement('textarea'); ta.value = `${text} ${window.location.href}`;
-        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-        showToast('Share text copied!');
-      }
+      const url = `${window.location.origin}${window.location.pathname}?verify=${encodeURIComponent(lastCertData.id)}`;
+      const text = `I completed the CyberSuraksha Online Internet Safety Lesson! Verify my certificate (${lastCertData.id}): ${url}`;
+      if (navigator.share) navigator.share({ title: 'CyberSuraksha Certificate', text, url }).catch(() => {});
+      else { navigator.clipboard?.writeText(text).catch(() => {}); showToast('Share link copied!'); }
     }
 
     function resetForNewParticipant() {
-      currentModuleIdx = 0;
-      completedModules.clear();
+      currentModuleIdx = 0; completedModules.clear();
       Object.keys(solvedCheckpoints).forEach(k => delete solvedCheckpoints[k]);
       Object.keys(wrongCheckpoint).forEach(k => delete wrongCheckpoint[k]);
-      persistProgress();
-      lastCertData = null;
+      persistProgress(); lastCertData = null;
       document.getElementById('cert-form').reset();
       document.getElementById('certificate-output').classList.add('hidden');
       document.getElementById('certificate-section').classList.add('hidden');
@@ -1435,23 +1100,18 @@
     }
 
     // ---------------------------------------------------------
-    // 9. Scam Simulator (4 Cases), Batch Mode & Workshop Wall
+    // Scam Simulator, Batch Mode & DIRECT Workshop Slider
     // ---------------------------------------------------------
     function renderSimulator() {
       const answers = readJson(SIM_KEY, {});
       let score = 0;
       SIM_CASES.forEach(c => { if (answers[c.id] === c.correct) score++; });
       document.getElementById('sim-score-badge').textContent = `Score: ${score} / ${SIM_CASES.length}`;
-
       document.getElementById('simulator-cases').innerHTML = SIM_CASES.map((c, idx) => {
         const picked = answers[c.id];
-        const tagCls = c.tag === 'Tough' ? 'bg-red-100 text-red-800' : (c.tag === 'Medium' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-700');
         return `
           <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${tagCls}">Case ${idx + 1} • ${c.tag}</span>
-            </div>
-            <p class="text-xs sm:text-sm font-bold text-navy mb-2.5">${c.prompt}</p>
+            <p class="text-xs sm:text-sm font-bold text-navy mb-2">Case ${idx + 1} (${c.tag}): ${c.prompt}</p>
             <div class="grid sm:grid-cols-2 gap-2">
               ${c.choices.map((ch, i) => {
                 let cls = 'text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition ';
@@ -1466,75 +1126,38 @@
         `;
       }).join('');
     }
-
-    function answerSim(id, choice) {
-      const answers = readJson(SIM_KEY, {});
-      answers[id] = choice;
-      writeJson(SIM_KEY, answers);
-      renderSimulator();
-    }
-
-    function resetSimulator() {
-      localStorage.removeItem(SIM_KEY);
-      renderSimulator();
-      showToast('Scam Simulator reset.');
-    }
+    function answerSim(id, choice) { const a = readJson(SIM_KEY, {}); a[id] = choice; writeJson(SIM_KEY, a); renderSimulator(); }
+    function resetSimulator() { localStorage.removeItem(SIM_KEY); renderSimulator(); }
 
     function logBatchEntry(e) {
       e.preventDefault();
-      const school = document.getElementById('batch-school').value.trim();
-      const className = document.getElementById('batch-class').value.trim();
-      const teacher = document.getElementById('batch-teacher').value.trim();
-      const count = Number(document.getElementById('batch-count').value);
-      const notes = document.getElementById('batch-notes').value.trim();
-      if (!school || !teacher || !count) return;
-
       const batches = getBatches();
       const id = `BATCH-${String(batches.length + 1).padStart(4, '0')}`;
-      const batchEntry = { id, school, className, teacher, count, notes, timestamp: new Date().toLocaleString('en-IN') };
-      batches.push(batchEntry);
-      saveBatches(batches);
-      e.target.reset();
-      if (window.cloudSync?.saveBatch) {
-        window.cloudSync.saveBatch(batchEntry).catch(() => showToast('Saved locally; Firestore sync pending.'));
-      }
-      if (adminBus) adminBus.postMessage({ type: 'LOGS_UPDATED', payload: { count: getTotalTrainedCount() } });
-      showToast(`Batch saved (${id}) • +${count} trained`);
+      const batchEntry = {
+        id,
+        school: document.getElementById('batch-school').value.trim(),
+        className: document.getElementById('batch-class').value.trim(),
+        teacher: document.getElementById('batch-teacher').value.trim(),
+        count: Number(document.getElementById('batch-count').value),
+        notes: document.getElementById('batch-notes').value.trim(),
+        timestamp: new Date().toLocaleString('en-IN')
+      };
+      batches.push(batchEntry); saveBatches(batches); e.target.reset();
+      if (window.cloudSync?.saveBatch) window.cloudSync.saveBatch(batchEntry).catch(() => {});
+      showToast(`Batch saved (${id})`);
     }
 
     function renderBatchSection() {
       const batches = getBatches();
-      const tbody = document.getElementById('batch-table-body');
-      tbody.innerHTML = batches.length
-        ? batches.slice().reverse().map(b => `
-            <tr>
-              <td class="px-3 py-2 font-mono font-bold text-royal whitespace-nowrap">${b.id}</td>
-              <td class="px-3 py-2 font-bold text-navy">${escapeHtml(b.school)} ${b.className ? `<span class="text-slate-400 font-normal">(${escapeHtml(b.className)})</span>` : ''}</td>
-              <td class="px-3 py-2 text-slate-600">${escapeHtml(b.teacher)}</td>
-              <td class="px-3 py-2 font-extrabold text-emerald-700">${b.count}</td>
-            </tr>
-          `).join('')
+      document.getElementById('batch-table-body').innerHTML = batches.length
+        ? batches.slice().reverse().map(b => `<tr><td class="px-3 py-2 font-mono font-bold text-royal">${b.id}</td><td class="px-3 py-2 font-bold text-navy">${escapeHtml(b.school)}</td><td class="px-3 py-2">${escapeHtml(b.teacher)}</td><td class="px-3 py-2 font-extrabold text-emerald-700">${b.count}</td></tr>`).join('')
         : '<tr><td colspan="4" class="px-4 py-5 text-center text-slate-400">No batches logged yet.</td></tr>';
-
       const map = new Map();
       batches.forEach(b => map.set(b.school, (map.get(b.school) || 0) + (Number(b.count) || 0)));
       const top = [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
       document.getElementById('school-leaderboard').innerHTML = top.length
-        ? top.map(([school, cnt], i) => `<div class="flex items-center justify-between py-1.5 border-b border-slate-200/70"><span class="font-semibold text-navy">#${i + 1} ${escapeHtml(school)}</span><span class="font-extrabold text-emerald-700">${cnt}</span></div>`).join('')
-        : '<p class="text-slate-400">Leaderboard updates as batches are saved.</p>';
-    }
-
-    function exportBatchCSV() {
-      const batches = getBatches();
-      if (!batches.length) return showToast('No batch records to export.');
-      const header = ['Batch ID', 'School', 'Class', 'Teacher', 'Count', 'Notes', 'Timestamp'];
-      const rows = batches.map(b => [b.id, b.school, b.className || '', b.teacher, b.count, b.notes || '', b.timestamp].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-      triggerDownload(`CyberSuraksha_Batches_${new Date().toISOString().slice(0, 10)}.csv`, [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
-    }
-
-    function exportBackupJSON() {
-      const payload = { exportedAt: new Date().toISOString(), individualLogs: getLogs(), batchLogs: getBatches(), workshops: getWorkshops() };
-      triggerDownload(`CyberSuraksha_Backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+        ? top.map(([s, c], i) => `<div class="flex justify-between py-1 border-b border-slate-200"><span class="font-semibold text-navy">#${i + 1} ${escapeHtml(s)}</span><span class="font-extrabold text-emerald-700">${c}</span></div>`).join('')
+        : '<p class="text-slate-400">Leaderboard updates automatically.</p>';
     }
 
     function readWorkshopFile(file) {
@@ -1544,20 +1167,17 @@
           const img = new Image(), reader = new FileReader();
           reader.onload = () => {
             img.onload = () => {
-              const canvas = document.createElement('canvas');
-              const scale = Math.min(1, 900 / img.width);
-              canvas.width = img.width * scale; canvas.height = img.height * scale;
-              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve({ mediaType: 'image', mediaData: canvas.toDataURL('image/jpeg', 0.72) });
+              const c = document.createElement('canvas');
+              const s = Math.min(1, 900 / img.width);
+              c.width = img.width * s; c.height = img.height * s;
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              resolve({ mediaType: 'image', mediaData: c.toDataURL('image/jpeg', 0.72) });
             };
             img.src = reader.result;
           };
           reader.readAsDataURL(file);
         } else if (file.type.startsWith('video/')) {
-          if (file.size > 12 * 1024 * 1024) {
-            showToast('Video > 12MB — paste a YouTube/Drive link instead.');
-            return resolve({ mediaType: 'none', mediaData: '' });
-          }
+          if (file.size > 12 * 1024 * 1024) { showToast('Video > 12MB — use a YouTube/Drive link.'); return resolve({ mediaType: 'none', mediaData: '' }); }
           const reader = new FileReader();
           reader.onload = () => resolve({ mediaType: 'video', mediaData: reader.result });
           reader.readAsDataURL(file);
@@ -1565,10 +1185,10 @@
       });
     }
 
+    // DIRECT LIVE UPLOAD (NO ADMIN APPROVAL)
     async function submitWorkshopProof(e) {
       e.preventDefault();
-      const file = document.getElementById('ws-file').files[0];
-      const media = await readWorkshopFile(file);
+      const media = await readWorkshopFile(document.getElementById('ws-file').files[0]);
       const ws = getWorkshops();
       const entry = {
         id: `WS-${Date.now().toString(36).toUpperCase()}`,
@@ -1579,7 +1199,7 @@
         caption: document.getElementById('ws-caption').value.trim(),
         mediaType: media.mediaType,
         mediaData: media.mediaData,
-        status: 'pending',
+        status: 'approved', // Instant Live!
         timestamp: new Date().toLocaleDateString('en-IN')
       };
       ws.push(entry);
@@ -1588,205 +1208,163 @@
       if (window.cloudSync?.saveWorkshop) {
         window.cloudSync.saveWorkshop(entry).catch(() => showToast('Saved locally; Firestore sync pending.'));
       }
-      showToast('Submitted! Admin will review & approve it on admin.html.');
+      showToast('Uploaded! Your workshop is LIVE in the slider now.');
+      document.getElementById('approved-workshops-slider').scrollLeft = 0;
     }
 
-    function renderApprovedWorkshopCard(w) {
-      const media = w.mediaType === 'image' && w.mediaData
-        ? `<img src="${w.mediaData}" alt="Workshop proof" class="w-full h-44 object-cover rounded-xl mt-2.5 border border-slate-200" />`
-        : (w.mediaType === 'video' && w.mediaData
-          ? `<video src="${w.mediaData}" controls playsinline class="w-full h-44 object-cover rounded-xl mt-2.5 border border-slate-200 bg-black"></video>`
-          : '');
-      const link = w.videoLink ? `<a href="${escapeHtml(w.videoLink)}" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-royal hover:underline">Watch External Video ↗</a>` : '';
-      return `
-        <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Verified</span>
-            <span class="text-[11px] text-slate-400">${escapeHtml(w.timestamp || '')}</span>
+    function slideWorkshops(dir) {
+      const slider = document.getElementById('approved-workshops-slider');
+      slider.scrollBy({ left: dir * 320, behavior: 'smooth' });
+    }
+
+    function renderWorkshopSlider() {
+      const all = getWorkshops().slice().reverse();
+      document.getElementById('workshop-total-badge').textContent = `${all.length} Uploads`;
+      const slider = document.getElementById('approved-workshops-slider');
+      if (!all.length) {
+        slider.innerHTML = '<div class="w-full text-center py-8 text-xs text-slate-400 border border-dashed border-slate-300 rounded-2xl">No workshop photos uploaded yet. Be the first to upload above!</div>';
+        return;
+      }
+      slider.innerHTML = all.map(w => {
+        const media = w.mediaType === 'image' && w.mediaData
+          ? `<img src="${w.mediaData}" alt="Workshop" class="w-full h-44 object-cover rounded-xl mt-2 border border-slate-200" />`
+          : (w.mediaType === 'video' && w.mediaData
+            ? `<video src="${w.mediaData}" controls playsinline class="w-full h-44 object-cover rounded-xl mt-2 bg-black"></video>`
+            : '');
+        const link = w.videoLink ? `<a href="${escapeHtml(w.videoLink)}" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-royal hover:underline">Watch Video ↗</a>` : '';
+        return `
+          <div class="snap-start shrink-0 w-[290px] sm:w-[320px] border border-slate-200 rounded-2xl p-4 bg-white shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">LIVE</span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(w.timestamp || '')}</span>
+              </div>
+              <h4 class="font-extrabold text-navy text-sm mt-2 truncate">${escapeHtml(w.school)}</h4>
+              <p class="text-[11px] text-slate-500">By ${escapeHtml(w.author)} • ~${w.students || 0} students</p>
+              <p class="text-xs text-slate-700 mt-2 line-clamp-3">${escapeHtml(w.caption)}</p>
+              ${media}${link}
+            </div>
           </div>
-          <h4 class="font-extrabold text-navy text-sm mt-2">${escapeHtml(w.school)}</h4>
-          <p class="text-[11px] text-slate-500">By ${escapeHtml(w.author)} • ~${w.students || 0} participants</p>
-          <p class="text-xs text-slate-700 mt-2 leading-relaxed">${escapeHtml(w.caption)}</p>
-          ${media}${link}
-        </div>
-      `;
+        `;
+      }).join('');
     }
 
-    function renderWorkshopWall() {
-      const approved = getWorkshops().filter(w => w.status === 'approved');
-      document.getElementById('approved-workshops-grid').innerHTML = approved.length
-        ? approved.slice().reverse().map(w => renderApprovedWorkshopCard(w)).join('')
-        : '<p class="text-xs text-slate-400">No approved workshops yet.</p>';
-    }
-
-    // ---------------------------------------------------------
-    // 10. Documentation, Verify ID & Evidence Panel
-    // ---------------------------------------------------------
-    function renderEvidenceRows(filterText = '') {
-      const q = filterText.trim().toLowerCase();
-      const logs = getLogs().slice().reverse().filter(l =>
-        !q || [l.name, l.school, l.city, l.id].some(v => String(v || '').toLowerCase().includes(q))
-      );
-      const tbody = document.getElementById('evidence-table-body');
-      if (!tbody) return;
-      tbody.innerHTML = logs.length
-        ? logs.map(l => `<tr><td class="px-3 py-2 text-slate-500 whitespace-nowrap">${l.timestamp}</td><td class="px-3 py-2 font-bold text-navy">${escapeHtml(l.name)}</td><td class="px-3 py-2">${escapeHtml(l.school)} • ${escapeHtml(l.city)}</td><td class="px-3 py-2 font-mono font-bold text-royal">${l.id}</td></tr>`).join('')
-        : '<tr><td colspan="4" class="px-4 py-5 text-center text-slate-400">No matching individual completions found.</td></tr>';
-    }
-
-    function openDocModal(type) {
+    function openDocModal(type, prefillId = '') {
       const modal = document.getElementById('doc-modal');
       const titleEl = document.getElementById('doc-modal-title');
       const subEl = document.getElementById('doc-modal-subtitle');
       const bodyEl = document.getElementById('doc-modal-body');
 
       if (type === 'verify') {
-        titleEl.textContent = currentLang === 'en' ? 'Verify Certificate / Batch ID' : 'प्रमाण पत्र / बैच ID जांचें';
-        subEl.textContent = 'Check CS-2026-... or BATCH-... records';
+        titleEl.textContent = 'Verify Certificate / Batch ID';
+        subEl.textContent = 'Check CS-2026XXXX or BATCH-XXXX records';
         bodyEl.innerHTML = `
           <form onsubmit="lookupCertId(event)" class="flex gap-2">
-            <input id="verify-id-input" type="text" required placeholder="e.g., CS-2026-0001 or BATCH-0001" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-royal outline-none text-sm font-mono uppercase" />
-            <button type="submit" class="bg-royal hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition">Verify</button>
+            <input id="verify-id-input" type="text" required value="${escapeHtml(prefillId)}" placeholder="e.g., CS-20260001 or BATCH-0001" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-royal outline-none text-sm font-mono uppercase" />
+            <button type="submit" class="bg-royal hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs">Verify</button>
           </form>
-          <div id="verify-result" class="mt-4 text-xs text-slate-600">Enter a Certificate or Batch ID to verify.</div>
+          <div id="verify-result" class="mt-4 text-xs text-slate-600">Enter an ID or scan a certificate QR code to verify.</div>
         `;
-      } else if (type === 'privacy') {
-        titleEl.textContent = currentLang === 'en' ? 'Privacy Policy' : 'गोपनीयता नीति';
-        subEl.textContent = 'Local-First Data Minimization • Student Safe';
-        bodyEl.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900"><strong>Zero Tracking Guarantee:</strong> No bank details, PINs, or OTPs are ever collected.</div><p>Completion logs and workshop proofs are stored locally in your browser and synced with Firebase Firestore when available.</p>`;
-      } else if (type === 'terms') {
-        titleEl.textContent = currentLang === 'en' ? 'Terms & Conditions' : 'नियम और शर्तें';
-        subEl.textContent = 'GWR Attempt Eligibility & Honest Participation';
-        bodyEl.innerHTML = `<ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm"><li>100% free educational access.</li><li>All 8 checkpoints must be passed honestly.</li><li>Only completions inside the official 24-hour reset window count toward the GWR attempt.</li></ul>`;
-      } else if (type === 'cookies') {
-        const pref = localStorage.getItem(COOKIE_KEY) || 'not set';
-        titleEl.textContent = currentLang === 'en' ? 'Cookie Policy & Preferences' : 'कुकी नीति';
-        subEl.textContent = `Current preference: ${pref}`;
-        bodyEl.innerHTML = `<p>Essential localStorage saves progress, batches, workshops, and language.</p><div class="flex gap-2 pt-2"><button onclick="saveCookieConsent('all'); closeDocModal();" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">Accept All</button><button onclick="saveCookieConsent('essential'); closeDocModal();" class="bg-navy text-white text-xs font-bold px-4 py-2 rounded-xl">Essential Only</button></div>`;
-      } else if (type === 'faqs') {
-        titleEl.textContent = currentLang === 'en' ? 'FAQs & Help' : 'FAQs और सहायता';
-        subEl.textContent = 'Quick Answers';
-        bodyEl.innerHTML = `<div class="space-y-2 text-xs sm:text-sm"><p><strong>Target:</strong> 1,551+ verified completions in 24 hours.</p><p><strong>Checkpoints:</strong> 8 total (2 Easy, 2 Medium, 2 Tough, 2 Easy).</p><p><strong>No-phone classes:</strong> Use Batch Mode + Projector Mode + signed attendance sheet.</p><p><strong>Fraud emergency:</strong> Call 1930 or visit cybercrime.gov.in.</p></div>`;
-      } else if (type === 'gwr') {
-        titleEl.textContent = currentLang === 'en' ? 'GWR Attempt Rules' : 'GWR नियम';
-        subEl.textContent = 'Fresh 24-Hour Reset • Witnesses • Audit Trail';
-        bodyEl.innerHTML = `<ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm"><li>Reset logs before starting the 24-hour window.</li><li>Maintain independent witness statements &amp; continuous video proof.</li></ul>`;
-      } else if (type === 'about') {
-        titleEl.textContent = currentLang === 'en' ? 'About CyberSuraksha' : 'साइबरसुरक्षा के बारे में';
-        subEl.textContent = 'Youth-Led Digital Safety Mission • Bihar, India';
-        bodyEl.innerHTML = `<p>Founded by <strong>Suryansh Mishra</strong> (Bihar, India) to educate families and students against UPI, OTP, and phishing scams.</p>`;
+        if (prefillId) setTimeout(() => lookupCertId(null, prefillId), 80);
       } else if (type === 'evidence') {
-        const logs = getLogs(), batches = getBatches();
-        titleEl.textContent = currentLang === 'en' ? 'Organizer Evidence Panel' : 'आयोजक साक्ष्य पैनल';
-        subEl.textContent = `${logs.length} individual • ${batches.length} batches • ${getTotalTrainedCount()} total trained`;
+        const logs = getLogs();
+        titleEl.textContent = 'Organizer Evidence Panel';
+        subEl.textContent = `${logs.length} individual • ${getBatches().length} batches • ${getTotalTrainedCount()} total trained`;
         bodyEl.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
-            <div class="text-xs font-bold text-navy">Total Trained: <span class="text-emerald-600 text-sm">${getTotalTrainedCount()}</span> / 1,551</div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="exportCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Export Individual CSV</button>
-              <button onclick="exportBatchCSV()" class="bg-royal text-white text-xs font-bold px-3 py-2 rounded-lg">Export Batch CSV</button>
-            </div>
+          <div class="flex flex-wrap gap-2 pb-2">
+            <button onclick="exportCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Export Individual CSV</button>
+            <button onclick="exportBatchCSV()" class="bg-royal text-white text-xs font-bold px-3 py-2 rounded-lg">Export Batch CSV</button>
+            <button onclick="exportBackupJSON()" class="bg-slate-200 text-navy text-xs font-bold px-3 py-2 rounded-lg">Backup JSON</button>
           </div>
-          <input type="text" oninput="renderEvidenceRows(this.value)" placeholder="Search by name, school, city, or ID..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-royal" />
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200"><tr><th class="px-3 py-2">Timestamp</th><th class="px-3 py-2">Name</th><th class="px-3 py-2">School / City</th><th class="px-3 py-2">ID</th></tr></thead>
-              <tbody id="evidence-table-body" class="divide-y divide-slate-100"></tbody>
+              <thead class="bg-slate-50 font-bold border-b"><tr><th class="px-3 py-2">Date</th><th class="px-3 py-2">Name</th><th class="px-3 py-2">School</th><th class="px-3 py-2">ID</th></tr></thead>
+              <tbody>${logs.slice().reverse().map(l => `<tr class="border-b"><td class="px-3 py-2">${escapeHtml(l.dateOnly || l.timestamp)}</td><td class="px-3 py-2 font-bold">${escapeHtml(l.name)}</td><td class="px-3 py-2">${escapeHtml(l.school)}</td><td class="px-3 py-2 font-mono font-bold text-royal">${escapeHtml(l.id)}</td></tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">No entries yet.</td></tr>'}</tbody>
             </table>
           </div>
         `;
-        renderEvidenceRows('');
+      } else {
+        titleEl.textContent = 'GWR Attempt Rules';
+        subEl.textContent = 'Audit-Ready Record Guidelines';
+        bodyEl.innerHTML = `<ul class="list-disc pl-5 space-y-2 text-xs"><li>Reset test entries before starting the official 24-hour window.</li><li>Keep signed school attendance sheets + continuous photos/videos.</li><li>Every certificate includes a unique scannable QR code linked to this site.</li></ul>`;
       }
       modal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
 
-    function lookupCertId(e) {
-      e.preventDefault();
-      const query = (document.getElementById('verify-id-input').value || '').trim().toUpperCase();
+    function lookupCertId(e, directId = '') {
+      if (e) e.preventDefault();
+      const query = (directId || document.getElementById('verify-id-input').value || '').trim().toUpperCase();
       const certMatch = getLogs().find(l => String(l.id || '').toUpperCase() === query);
       const batchMatch = getBatches().find(b => String(b.id || '').toUpperCase() === query);
       const out = document.getElementById('verify-result');
       if (certMatch) {
-        out.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-xl p-4 space-y-1"><div class="font-extrabold text-emerald-800">✓ Verified Certificate</div><div><strong>ID:</strong> <span class="font-mono">${escapeHtml(certMatch.id)}</span></div><div><strong>Name:</strong> ${escapeHtml(certMatch.name)}</div><div><strong>Affiliation:</strong> ${escapeHtml(certMatch.school)} • ${escapeHtml(certMatch.city)}</div></div>`;
+        out.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-xl p-4 space-y-1">
+          <div class="font-extrabold text-emerald-800 text-sm">✓ Verified Certificate</div>
+          <div><strong>Certificate ID:</strong> <span class="font-mono">${escapeHtml(certMatch.id)}</span></div>
+          <div><strong>Name:</strong> ${escapeHtml(certMatch.name)}</div>
+          <div><strong>School &amp; City:</strong> ${escapeHtml(certMatch.school)}, ${escapeHtml(certMatch.city)}</div>
+          <div><strong>Date:</strong> ${escapeHtml(certMatch.dateOnly || certMatch.timestamp)}</div>
+          <div><strong>Score:</strong> ${escapeHtml(certMatch.score || '100%')}</div>
+        </div>`;
       } else if (batchMatch) {
-        out.innerHTML = `<div class="bg-blue-50 border border-blue-200 text-blue-950 rounded-xl p-4 space-y-1"><div class="font-extrabold text-blue-800">✓ Verified Batch Entry</div><div><strong>ID:</strong> <span class="font-mono">${escapeHtml(batchMatch.id)}</span></div><div><strong>School:</strong> ${escapeHtml(batchMatch.school)}</div><div><strong>Teacher:</strong> ${escapeHtml(batchMatch.teacher)} • <strong>Trained:</strong> ${batchMatch.count}</div></div>`;
+        out.innerHTML = `<div class="bg-blue-50 border border-blue-200 text-blue-950 rounded-xl p-4 space-y-1">
+          <div class="font-extrabold text-blue-800 text-sm">✓ Verified Batch Entry</div>
+          <div><strong>Batch ID:</strong> <span class="font-mono">${escapeHtml(batchMatch.id)}</span></div>
+          <div><strong>School:</strong> ${escapeHtml(batchMatch.school)}</div>
+          <div><strong>Teacher:</strong> ${escapeHtml(batchMatch.teacher)} • <strong>Trained:</strong> ${batchMatch.count}</div>
+        </div>`;
       } else {
         out.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 font-semibold">No record found for <code>${escapeHtml(query)}</code>.</div>`;
       }
     }
 
     function closeDocModal() { document.getElementById('doc-modal').classList.add('hidden'); }
-
-    function triggerDownload(filename, content, type) {
-      const blob = new Blob([content], { type });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      showToast(`${filename} downloaded!`);
+    function triggerDownload(fn, content, type) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a);
     }
-
     function exportCSV() {
-      const logs = getLogs();
-      if (!logs.length) return showToast('No individual records to export.');
-      const header = ['Verification ID', 'Full Name', 'School/Org', 'City/State', 'Contact', 'Timestamp', 'ISO Timestamp', 'Score'];
-      const rows = logs.map(l => [l.id, l.name, l.school, l.city, l.contact, l.timestamp, l.iso, l.score].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-      triggerDownload(`CyberSuraksha_Evidence_Log_${new Date().toISOString().slice(0, 10)}.csv`, [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      const logs = getLogs(); if (!logs.length) return showToast('No records.');
+      const rows = logs.map(l => [l.id, l.name, l.school, l.city, l.contact, l.dateOnly || l.timestamp, l.score].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      triggerDownload(`CyberSuraksha_Certificates.csv`, ['ID,Name,School,City,Batch,Date,Score', ...rows].join('\n'), 'text/csv');
     }
-
-    function saveCookieConsent(choice) {
-      localStorage.setItem(COOKIE_KEY, choice);
-      document.getElementById('cookie-banner').classList.add('hidden');
-      showToast(choice === 'all' ? 'All preferences saved.' : 'Essential storage only saved.');
+    function exportBatchCSV() {
+      const batches = getBatches(); if (!batches.length) return showToast('No batches.');
+      const rows = batches.map(b => [b.id, b.school, b.className, b.teacher, b.count, b.timestamp].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      triggerDownload(`CyberSuraksha_Batches.csv`, ['BatchID,School,Class,Teacher,Count,Timestamp', ...rows].join('\n'), 'text/csv');
     }
-
+    function exportBackupJSON() {
+      triggerDownload('CyberSuraksha_Backup.json', JSON.stringify({ logs: getLogs(), batches: getBatches(), workshops: getWorkshops() }, null, 2), 'application/json');
+    }
     function launchConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      canvas.classList.remove('hidden');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-      const colors = ['#10B981', '#2563EB', '#6366F1', '#F59E0B', '#34D399'];
-      const particles = Array.from({ length: 75 }, () => ({
-        x: Math.random() * canvas.width, y: Math.random() * -canvas.height * 0.3,
-        r: Math.random() * 5 + 3, c: colors[Math.floor(Math.random() * colors.length)],
-        vx: (Math.random() - 0.5) * 4, vy: Math.random() * 4 + 2.5
-      }));
-      let frames = 0;
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r * 1.4); });
-        if (++frames < 120) requestAnimationFrame(draw);
-        else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
-      }
-      draw();
+      const c = document.getElementById('confetti-canvas'); c.classList.remove('hidden');
+      const ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight;
+      const pts = Array.from({ length: 70 }, () => ({ x: Math.random() * c.width, y: -20, r: 6, vx: (Math.random() - 0.5) * 4, vy: Math.random() * 4 + 2, col: ['#10B981', '#2563EB', '#F59E0B'][Math.floor(Math.random() * 3)] }));
+      let f = 0; (function draw() { ctx.clearRect(0, 0, c.width, c.height); pts.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.r, p.r); }); if (++f < 110) requestAnimationFrame(draw); else c.classList.add('hidden'); })();
     }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-    }
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
 
     window.addEventListener('DOMContentLoaded', () => {
-      restoreProgress();
-      initTimer();
-      updateLiveCounters();
-      updateLessonProgress();
-      renderTabs();
-      renderModule();
-      renderSimulator();
-      renderBatchSection();
-      renderWorkshopWall();
-      if (!localStorage.getItem(COOKIE_KEY)) {
-        setTimeout(() => document.getElementById('cookie-banner').classList.remove('hidden'), 1000);
-      }
+      restoreProgress(); initTimer(); updateLiveCounters(); updateLessonProgress();
+      renderTabs(); renderModule(); renderSimulator(); renderBatchSection(); renderWorkshopSlider();
       if (window.lucide) lucide.createIcons();
+
+      // Auto-open Verify Modal when QR code is scanned (?verify=CS-20260001)
+      const params = new URLSearchParams(window.location.search);
+      const verifyParam = params.get('verify');
+      if (verifyParam) {
+        setTimeout(() => openDocModal('verify', verifyParam), 350);
+      }
     });
   </script>
 
-  <!-- Firebase Firestore Live Sync (Anonymous Auth + LocalStorage Cache) -->
+  <!-- Firebase Firestore Live Sync + Atomic Serial Counter -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxkYqN4XejLKJPjdt5J9UTWnyQmg_0ozI",
@@ -1802,18 +1380,17 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const safeWorkshopDoc = (w) => {
-      const copy = { ...w };
-      if (copy.mediaType === 'video' && typeof copy.mediaData === 'string' && copy.mediaData.length > 500000) {
-        copy.mediaData = '';
-      }
-      return copy;
-    };
-
     window.cloudSync = {
+      nextCertificateSerial: () => runTransaction(db, async (tx) => {
+        const ref = doc(db, "counters", "certificates");
+        const snap = await tx.get(ref);
+        const next = (snap.exists() ? (snap.data().count || 0) : 0) + 1;
+        tx.set(ref, { count: next }, { merge: true });
+        return next;
+      }),
       saveCertificate: (entry) => setDoc(doc(db, "certificates", entry.id), entry, { merge: true }),
       saveBatch: (entry) => setDoc(doc(db, "batches", entry.id), entry, { merge: true }),
-      saveWorkshop: (entry) => setDoc(doc(db, "workshops", entry.id), safeWorkshopDoc(entry), { merge: true })
+      saveWorkshop: (entry) => setDoc(doc(db, "workshops", entry.id), entry, { merge: true })
     };
 
     signInAnonymously(auth).catch(() => {});
@@ -1824,34 +1401,22 @@
         if (rows.length || snap.metadata.fromCache === false) {
           localStorage.setItem("cybersuraksha_evidence_logs_v2", JSON.stringify(rows));
           updateLiveCounters();
-          renderEvidenceRows(document.querySelector('#doc-modal input[type="text"]')?.value || '');
         }
-      }, () => {});
-
+      });
       onSnapshot(collection(db, "batches"), (snap) => {
         const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (rows.length || snap.metadata.fromCache === false) {
           localStorage.setItem("cybersuraksha_batch_logs_v2", JSON.stringify(rows));
-          renderBatchSection();
-          updateLiveCounters();
+          renderBatchSection(); updateLiveCounters();
         }
-      }, () => {});
-
+      });
       onSnapshot(collection(db, "workshops"), (snap) => {
         const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (rows.length || snap.metadata.fromCache === false) {
           localStorage.setItem("cybersuraksha_workshops_v2", JSON.stringify(rows));
-          renderWorkshopWall();
+          renderWorkshopSlider();
         }
-      }, () => {});
-
-      onSnapshot(doc(db, "config", "gwr_timer"), (snap) => {
-        if (!snap.exists()) return;
-        const t = snap.data();
-        localStorage.setItem("cybersuraksha_timer_state_v2", JSON.stringify(t));
-        localStorage.setItem("cybersuraksha_window_end_v2", t.running ? String(t.endTime) : "PAUSED");
-        window.dispatchEvent(new StorageEvent("storage", { key: "cybersuraksha_timer_state_v2" }));
-      }, () => {});
+      });
     });
   </script>
 </body>
