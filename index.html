@@ -89,7 +89,6 @@
 
     .progress-glow { box-shadow: 0 0 14px rgba(16, 185, 129, 0.55); }
 
-    /* Horizontal Workshop Slider */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -451,7 +450,6 @@
           </div>
         </div>
 
-        <!-- Direct Upload Form -->
         <form id="workshop-form" onsubmit="submitWorkshopProof(event)" class="grid sm:grid-cols-2 gap-3.5 bg-slate-50 border border-slate-200 rounded-2xl p-4">
           <input id="ws-school" required placeholder="School / Coaching / City *" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal" />
           <input id="ws-author" required placeholder="Teacher / Student Name *" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal" />
@@ -470,7 +468,6 @@
           </div>
         </form>
 
-        <!-- Horizontal Slider Controls + Carousel Track -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Live Workshop Slider (Scroll or Use Arrows)</h3>
@@ -694,20 +691,9 @@
     const BATCH_KEY = 'cybersuraksha_batch_logs_v2';
     const WORKSHOP_KEY = 'cybersuraksha_workshops_v2';
     const SIM_KEY = 'cybersuraksha_sim_answers_v2';
-    const WINDOW_KEY = 'cybersuraksha_window_end_v2';
     const TIMER_STATE_KEY = 'cybersuraksha_timer_state_v2';
     const PROGRESS_SESSION_KEY = 'cybersuraksha_lesson_progress_v4';
     const CERTIFICATE_TEMPLATE_SRC = './certificate-template.png';
-
-    // Exact Slot Coordinates for the new 12-box Blank Template (1536x1024 scaled)
-    const CERT_LAYOUT = {
-      name: { x: 768, y: 468, maxWidth: 820, font: "700 48px 'Plus Jakarta Sans', sans-serif", color: '#0B1120' },
-      school: { x: 350, y: 826, maxWidth: 480, font: "700 22px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
-      batch: { x: 260, y: 868, maxWidth: 200, font: "600 20px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
-      date: { x: 645, y: 868, maxWidth: 240, font: "700 20px 'Plus Jakarta Sans', sans-serif", color: '#0f172a' },
-      idBoxesStart: { x: 282, y: 912, step: 35.5, font: "800 22px monospace", color: '#0B1120' },
-      qr: { x: 1320, y: 540, size: 145 }
-    };
 
     let currentLang = 'en';
     let currentModuleIdx = 0;
@@ -890,7 +876,7 @@
     function unlockCertificate() { const s = document.getElementById('certificate-section'); s.classList.remove('hidden'); s.scrollIntoView({ behavior: 'smooth' }); launchConfetti(); }
 
     // ---------------------------------------------------------
-    // Certificate Template + 12-Box ID + UNIQUE QR CODE
+    // Responsive Percentage-Based Certificate Canvas + 12 Boxes + QR
     // ---------------------------------------------------------
     function loadTemplateImage() {
       if (cachedTemplateImg) return Promise.resolve(cachedTemplateImg);
@@ -930,77 +916,76 @@
       const ctx = canvas.getContext('2d');
 
       const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${encodeURIComponent(entry.id)}`;
-      const qrSource = await generateQrCanvas(verifyUrl, CERT_LAYOUT.qr.size);
+      const qrSource = await generateQrCanvas(verifyUrl, 160);
 
-      try {
-        const bg = await loadTemplateImage();
-        canvas.width = bg.naturalWidth || 1536;
-        canvas.height = bg.naturalHeight || 1024;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
+      const bg = await loadTemplateImage().catch(() => null);
+      const W = bg ? (bg.naturalWidth || 1408) : 1536;
+      const H = bg ? (bg.naturalHeight || 1024) : 1024;
+      canvas.width = W;
+      canvas.height = H;
 
-        // Participant Name
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = CERT_LAYOUT.name.color;
-        ctx.font = CERT_LAYOUT.name.font;
-        ctx.fillText(entry.name, CERT_LAYOUT.name.x, CERT_LAYOUT.name.y, CERT_LAYOUT.name.maxWidth);
+      ctx.clearRect(0, 0, W, H);
+      if (bg) {
+        ctx.drawImage(bg, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+      }
 
-        // School, Batch, Auto Date
-        ctx.textAlign = 'left';
-        ctx.font = CERT_LAYOUT.school.font;
-        ctx.fillText(`${entry.school}, ${entry.city}`, CERT_LAYOUT.school.x, CERT_LAYOUT.school.y, CERT_LAYOUT.school.maxWidth);
+      ctx.save();
+      ctx.fillStyle = '#0B1120';
+      ctx.textBaseline = 'middle';
 
-        ctx.font = CERT_LAYOUT.batch.font;
-        ctx.fillText(entry.contact && entry.contact !== '-' ? entry.contact : 'Open', CERT_LAYOUT.batch.x, CERT_LAYOUT.batch.y, CERT_LAYOUT.batch.maxWidth);
+      // 1. Name: EXACTLY on the blank line above "(Name of Participant)"
+      ctx.textAlign = 'center';
+      ctx.font = `700 ${Math.round(H * 0.042)}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.fillText(entry.name, W * 0.50, H * 0.482, W * 0.56);
 
-        ctx.font = CERT_LAYOUT.date.font;
-        ctx.fillText(entry.dateOnly, CERT_LAYOUT.date.x, CERT_LAYOUT.date.y, CERT_LAYOUT.date.maxWidth);
+      // 2. School / Institution line (right side of "School / Institution:")
+      ctx.textAlign = 'left';
+      ctx.font = `700 ${Math.round(H * 0.019)}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.fillText(`${entry.school}, ${entry.city}`, W * 0.215, H * 0.742, W * 0.43);
 
-        // 12-Character ID across 12 small boxes (e.g. CS-20260001)
-        ctx.textAlign = 'center';
-        ctx.font = CERT_LAYOUT.idBoxesStart.font;
-        const chars = String(entry.id).padEnd(12, ' ').slice(0, 12).split('');
-        chars.forEach((ch, i) => {
-          const cx = CERT_LAYOUT.idBoxesStart.x + i * CERT_LAYOUT.idBoxesStart.step;
-          ctx.fillText(ch.trim(), cx, CERT_LAYOUT.idBoxesStart.y);
-        });
-        ctx.restore();
+      // 3. Batch / Class line
+      ctx.font = `600 ${Math.round(H * 0.018)}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.fillText(entry.contact && entry.contact !== '-' ? entry.contact : 'Open', W * 0.175, H * 0.785, W * 0.13);
 
-        // Draw Per-Certificate QR Code with white quiet border
-        if (qrSource) {
-          const { x, y, size } = CERT_LAYOUT.qr;
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(x - 10, y - 10, size + 20, size + 40);
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(x - 10, y - 10, size + 20, size + 40);
-          ctx.drawImage(qrSource, x, y, size, size);
-          ctx.fillStyle = '#0B1120';
-          ctx.font = '700 13px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('SCAN TO VERIFY', x + size / 2, y + size + 18);
-        }
+      // 4. Date of Attempt line (auto today's date)
+      ctx.font = `700 ${Math.round(H * 0.018)}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.fillText(entry.dateOnly, W * 0.415, H * 0.785, W * 0.18);
 
-        if (statusEl) statusEl.innerHTML = `Verified ID: <strong class="font-mono text-navy">${entry.id}</strong> • Student #${entry.serial || '-'} • Scan QR to verify`;
-      } catch {
-        // Fallback preview when certificate-template.png is missing
-        canvas.width = 1536; canvas.height = 1024;
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1536, 1024);
-        ctx.strokeStyle = '#0B1120'; ctx.lineWidth = 14; ctx.strokeRect(30, 30, 1476, 964);
-        ctx.textAlign = 'center'; ctx.fillStyle = '#0B1120'; ctx.font = '800 50px sans-serif';
-        ctx.fillText('CYBER SURAKSHA — CERTIFICATE', 768, 200);
-        ctx.font = '700 64px sans-serif'; ctx.fillText(entry.name, 768, 420);
-        ctx.font = '600 28px sans-serif'; ctx.fillText(`${entry.school}, ${entry.city}`, 768, 500);
-        ctx.font = '700 32px monospace'; ctx.fillStyle = '#2563EB'; ctx.fillText(`ID: ${entry.id}  |  Date: ${entry.dateOnly}`, 768, 600);
-        ctx.font = '700 24px sans-serif'; ctx.fillStyle = '#10B981'; ctx.fillText(`Verified Record #${entry.serial || 1}`, 768, 660);
-        if (qrSource) {
-          ctx.drawImage(qrSource, 690, 720, 156, 156);
-          ctx.fillStyle = '#0B1120'; ctx.font = '700 14px sans-serif';
-          ctx.fillText('SCAN QR TO VERIFY', 768, 900);
-        }
-        if (statusEl) statusEl.textContent = 'Add ./certificate-template.png in this folder for full background design.';
+      // 5. 12-Character ID across the 12 boxes (e.g. CS-20260001)
+      ctx.textAlign = 'center';
+      ctx.font = `800 ${Math.round(H * 0.019)}px monospace`;
+      const chars = String(entry.id).padEnd(12, ' ').slice(0, 12).split('');
+      const boxStartX = W * 0.193;
+      const boxStep = W * 0.0235;
+      const boxY = H * 0.833;
+      chars.forEach((ch, i) => {
+        ctx.fillText(ch.trim(), boxStartX + i * boxStep, boxY);
+      });
+
+      // 6. Unique QR Code (bottom-right safe corner, not touching signature)
+      if (qrSource) {
+        const qrSize = Math.round(H * 0.115);
+        const qrX = W * 0.835;
+        const qrY = H * 0.615;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 24);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 24);
+        ctx.drawImage(qrSource, qrX, qrY, qrSize, qrSize);
+        ctx.fillStyle = '#0B1120';
+        ctx.font = `700 ${Math.round(H * 0.011)}px sans-serif`;
+        ctx.fillText('SCAN QR', qrX + qrSize / 2, qrY + qrSize + 11);
+      }
+      ctx.restore();
+
+      if (statusEl) {
+        statusEl.innerHTML = bg
+          ? `Verified ID: <strong class="font-mono text-navy">${entry.id}</strong> • Date: ${entry.dateOnly} • Scan QR to verify`
+          : `Add <code class="font-mono text-navy">./certificate-template.png</code> in this folder for full background design.`;
       }
     }
 
@@ -1020,9 +1005,8 @@
       const readableTs = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
 
       let serial = getLogs().length + 1;
-      let id = `CS-2026${String(serial).padStart(4, '0')}`; // 12 chars
+      let id = `CS-2026${String(serial).padStart(4, '0')}`;
 
-      // Atomic Firebase Counter (prevents duplicate IDs across devices)
       if (window.cloudSync?.nextCertificateSerial) {
         try {
           serial = await window.cloudSync.nextCertificateSerial();
@@ -1099,9 +1083,6 @@
       document.getElementById('lesson-section').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // ---------------------------------------------------------
-    // Scam Simulator, Batch Mode & DIRECT Workshop Slider
-    // ---------------------------------------------------------
     function renderSimulator() {
       const answers = readJson(SIM_KEY, {});
       let score = 0;
@@ -1185,7 +1166,6 @@
       });
     }
 
-    // DIRECT LIVE UPLOAD (NO ADMIN APPROVAL)
     async function submitWorkshopProof(e) {
       e.preventDefault();
       const media = await readWorkshopFile(document.getElementById('ws-file').files[0]);
@@ -1199,7 +1179,7 @@
         caption: document.getElementById('ws-caption').value.trim(),
         mediaType: media.mediaType,
         mediaData: media.mediaData,
-        status: 'approved', // Instant Live!
+        status: 'approved',
         timestamp: new Date().toLocaleDateString('en-IN')
       };
       ws.push(entry);
@@ -1351,7 +1331,6 @@
       renderTabs(); renderModule(); renderSimulator(); renderBatchSection(); renderWorkshopSlider();
       if (window.lucide) lucide.createIcons();
 
-      // Auto-open Verify Modal when QR code is scanned (?verify=CS-20260001)
       const params = new URLSearchParams(window.location.search);
       const verifyParam = params.get('verify');
       if (verifyParam) {
