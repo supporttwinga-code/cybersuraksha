@@ -338,11 +338,13 @@
         </div>
 
         <div id="certificate-output" class="hidden mt-8 fade-up">
-          <div id="certificate-print-area" class="bg-white border border-slate-200 rounded-3xl p-3 sm:p-5 shadow-2xl">
-            <canvas id="cert-template-canvas" width="1536" height="1024" class="w-full h-auto rounded-2xl block bg-slate-100"></canvas>
-            <p id="cert-template-status" class="text-[11px] text-slate-500 mt-2.5 text-center no-print">
-              Using <code class="font-mono text-navy">./certificate-template.png</code>
-            </p>
+          <div id="certificate-print-area" class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-2xl">
+            <!-- PURANA WALA CERTIFICATE TEMPLATE YAHAN RHEGA -->
+            <div id="old-certificate-placeholder" class="text-center py-6 px-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-royal mb-2">Purana Certificate Slot</p>
+              <p class="text-sm text-slate-700 font-semibold">Yahan par tumhara <strong>purana wala certificate</strong> hi display hoga — details (Name, School, City, Batch, Date, ID) bilkul waise hi auto-fill hongi.</p>
+              <div id="cert-template-status" class="text-[11px] text-slate-500 mt-3"></div>
+            </div>
           </div>
 
           <div class="mt-5 flex flex-wrap gap-2.5 justify-center no-print">
@@ -660,7 +662,7 @@
         pointsEn: ['Keep profile privacy set to “Private”.', 'Report fake profiles immediately.'],
         pointsHi: ['प्रोफाइल प्राइवेसी को “Private” रखें।', 'नकली प्रोफाइल तुरंत रिपोर्ट करें।'],
         checkpoints: [
-          { level: 'tough', qEn: 'A caller asks you to install a screen-sharing app to “fix failed NEFT”. Biggest risk?', qHi: 'कॉलर स्क्रीन-शेयरिंग ऐप इंस्टॉल करने को कहता है। सबसे बड़ा खतरा?', optsEn: ['Live capture of banking apps, OTPs & PINs', 'Slow battery', 'Gmail logout'], optsHi: ['बैंकिंग ऐप, OTP और PIN की चोरी', 'बैटरी खत्म', 'Gmail लॉगआउट'], answer: 0 },
+          { level: 'tough', qEn: 'A caller asks you to install a screen-sharing app to “fix failed NEFT”. Biggest risk?', qHi: 'कॉलर स्क्रीन-शेयरिंग ऐप इंस्टॉल करने को कहता है। सबसे बड़ा खतरा?', optsEn: ['Live capture of banking apps, OTPs & PINs', 'Slow battery', 'Gmail logout'], optsHi: ['बैटरी खत्म', 'बैंकिंग ऐप, OTP और PIN की चोरी', 'Gmail लॉगआउट'], answer: 0 },
           { level: 'tough', qEn: 'A friend’s hacked account asks for ₹8,000 urgently. Best verification?', qHi: 'दोस्त के हैक अकाउंट से ₹8,000 मांगे जाते हैं। सही जांच?', optsEn: ['Call the friend on their known voice number first', 'Pay half now', 'Ask for PAN'], optsHi: ['पहले दोस्त को कॉल करके पुष्टि करें', 'आधे पैसे भेजें', 'PAN मांगें'], answer: 0 }
         ]
       },
@@ -688,12 +690,12 @@
     ];
 
     const LOG_KEY = 'cybersuraksha_evidence_logs_v2';
+    const LESSON_LOG_KEY = 'cybersuraksha_lesson_completions_v1';
     const BATCH_KEY = 'cybersuraksha_batch_logs_v2';
     const WORKSHOP_KEY = 'cybersuraksha_workshops_v2';
     const SIM_KEY = 'cybersuraksha_sim_answers_v2';
     const TIMER_STATE_KEY = 'cybersuraksha_timer_state_v2';
     const PROGRESS_SESSION_KEY = 'cybersuraksha_lesson_progress_v4';
-    const CERTIFICATE_TEMPLATE_SRC = './certificate-template.png';
 
     let currentLang = 'en';
     let currentModuleIdx = 0;
@@ -701,7 +703,7 @@
     const solvedCheckpoints = {};
     const wrongCheckpoint = {};
     let lastCertData = null;
-    let cachedTemplateImg = null;
+    let lessonAutoSaved = false;
     const adminBus = ('BroadcastChannel' in window) ? new BroadcastChannel('cybersuraksha_live_control_v2') : null;
 
     const getTotalCheckpointsCount = () => modules.reduce((sum, m) => sum + m.checkpoints.length, 0);
@@ -711,6 +713,8 @@
 
     const getLogs = () => readJson(LOG_KEY, []);
     const saveLogs = (logs) => { writeJson(LOG_KEY, logs); updateLiveCounters(); };
+    const getLessonLogs = () => readJson(LESSON_LOG_KEY, []);
+    const saveLessonLogs = (logs) => { writeJson(LESSON_LOG_KEY, logs); updateLiveCounters(); };
     const getBatches = () => readJson(BATCH_KEY, []);
     const saveBatches = (b) => { writeJson(BATCH_KEY, b); renderBatchSection(); updateLiveCounters(); };
     const getWorkshops = () => readJson(WORKSHOP_KEY, []);
@@ -718,8 +722,9 @@
 
     function getTotalTrainedCount() {
       const indiv = getLogs().length;
+      const lessons = getLessonLogs().length;
       const batchSum = getBatches().reduce((acc, b) => acc + (Number(b.count) || 0), 0);
-      return indiv + batchSum;
+      return indiv + lessons + batchSum;
     }
 
     function updateLiveCounters() {
@@ -733,7 +738,7 @@
     function persistProgress() {
       const cpsObj = {};
       Object.keys(solvedCheckpoints).forEach(k => { cpsObj[k] = Array.from(solvedCheckpoints[k]); });
-      sessionStorage.setItem(PROGRESS_SESSION_KEY, JSON.stringify({ idx: currentModuleIdx, done: Array.from(completedModules), cps: cpsObj }));
+      sessionStorage.setItem(PROGRESS_SESSION_KEY, JSON.stringify({ idx: currentModuleIdx, done: Array.from(completedModules), cps: cpsObj, lessonAutoSaved }));
     }
     function restoreProgress() {
       try {
@@ -742,6 +747,7 @@
           if (Array.isArray(raw.done)) raw.done.forEach(id => completedModules.add(id));
           if (raw.cps) Object.keys(raw.cps).forEach(k => { solvedCheckpoints[k] = new Set(raw.cps[k]); });
           if (typeof raw.idx === 'number') currentModuleIdx = raw.idx;
+          lessonAutoSaved = !!raw.lessonAutoSaved;
         }
       } catch {}
     }
@@ -816,6 +822,24 @@
       document.getElementById('progress-bar').style.width = `${pct}%`;
       document.getElementById('progress-badge').textContent = `${pct}%`;
       document.getElementById('checkpoints-total-badge').textContent = `${solvedQ} / ${totalQ} Qs`;
+
+      // Auto-save lesson attempt as soon as all 8 checkpoints are completed
+      if (totalQ > 0 && solvedQ === totalQ && !lessonAutoSaved) {
+        lessonAutoSaved = true;
+        const entry = {
+          id: `LSN-${Date.now().toString(36).toUpperCase()}`,
+          timestamp: new Date().toLocaleString('en-IN'),
+          score: `100% (${solvedQ}/${totalQ})`
+        };
+        const lessons = getLessonLogs();
+        lessons.push(entry);
+        saveLessonLogs(lessons);
+        if (window.cloudSync?.saveLessonAttempt) {
+          window.cloudSync.saveLessonAttempt(entry).catch(() => {});
+        }
+        persistProgress();
+        showToast('Lesson attempt saved! Counter updated.');
+      }
     }
 
     function renderModule() {
@@ -875,117 +899,11 @@
     function goNextModule() { if (currentModuleIdx < modules.length - 1) { currentModuleIdx++; persistProgress(); renderTabs(); renderModule(); } }
     function unlockCertificate() { const s = document.getElementById('certificate-section'); s.classList.remove('hidden'); s.scrollIntoView({ behavior: 'smooth' }); launchConfetti(); }
 
-    // ---------------------------------------------------------
-    // Responsive Percentage-Based Certificate Canvas + 12 Boxes + QR
-    // ---------------------------------------------------------
-    function loadTemplateImage() {
-      if (cachedTemplateImg) return Promise.resolve(cachedTemplateImg);
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => { cachedTemplateImg = img; resolve(img); };
-        img.onerror = reject;
-        img.src = CERTIFICATE_TEMPLATE_SRC;
-      });
-    }
-
-    function generateQrCanvas(text, size) {
-      return new Promise((resolve) => {
-        const box = document.getElementById('qr-hidden-box');
-        box.innerHTML = '';
-        new QRCode(box, {
-          text,
-          width: size,
-          height: size,
-          colorDark: '#0B1120',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
-        });
-        setTimeout(() => {
-          const qrCanvas = box.querySelector('canvas');
-          if (qrCanvas) return resolve(qrCanvas);
-          const qrImg = box.querySelector('img');
-          resolve(qrImg || null);
-        }, 60);
-      });
-    }
-
+    // Purana wala certificate render placeholder (apna old certificate function yahan replace kar sakte ho)
     async function renderCertificateCanvas(entry) {
-      const canvas = document.getElementById('cert-template-canvas');
       const statusEl = document.getElementById('cert-template-status');
-      const ctx = canvas.getContext('2d');
-
-      const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${encodeURIComponent(entry.id)}`;
-      const qrSource = await generateQrCanvas(verifyUrl, 160);
-
-      const bg = await loadTemplateImage().catch(() => null);
-      const W = bg ? (bg.naturalWidth || 1408) : 1536;
-      const H = bg ? (bg.naturalHeight || 1024) : 1024;
-      canvas.width = W;
-      canvas.height = H;
-
-      ctx.clearRect(0, 0, W, H);
-      if (bg) {
-        ctx.drawImage(bg, 0, 0, W, H);
-      } else {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      ctx.save();
-      ctx.fillStyle = '#0B1120';
-      ctx.textBaseline = 'middle';
-
-      // 1. Name: EXACTLY on the blank line above "(Name of Participant)"
-      ctx.textAlign = 'center';
-      ctx.font = `700 ${Math.round(H * 0.042)}px 'Plus Jakarta Sans', sans-serif`;
-      ctx.fillText(entry.name, W * 0.50, H * 0.482, W * 0.56);
-
-      // 2. School / Institution line (right side of "School / Institution:")
-      ctx.textAlign = 'left';
-      ctx.font = `700 ${Math.round(H * 0.019)}px 'Plus Jakarta Sans', sans-serif`;
-      ctx.fillText(`${entry.school}, ${entry.city}`, W * 0.215, H * 0.742, W * 0.43);
-
-      // 3. Batch / Class line
-      ctx.font = `600 ${Math.round(H * 0.018)}px 'Plus Jakarta Sans', sans-serif`;
-      ctx.fillText(entry.contact && entry.contact !== '-' ? entry.contact : 'Open', W * 0.175, H * 0.785, W * 0.13);
-
-      // 4. Date of Attempt line (auto today's date)
-      ctx.font = `700 ${Math.round(H * 0.018)}px 'Plus Jakarta Sans', sans-serif`;
-      ctx.fillText(entry.dateOnly, W * 0.415, H * 0.785, W * 0.18);
-
-      // 5. 12-Character ID across the 12 boxes (e.g. CS-20260001)
-      ctx.textAlign = 'center';
-      ctx.font = `800 ${Math.round(H * 0.019)}px monospace`;
-      const chars = String(entry.id).padEnd(12, ' ').slice(0, 12).split('');
-      const boxStartX = W * 0.193;
-      const boxStep = W * 0.0235;
-      const boxY = H * 0.833;
-      chars.forEach((ch, i) => {
-        ctx.fillText(ch.trim(), boxStartX + i * boxStep, boxY);
-      });
-
-      // 6. Unique QR Code (bottom-right safe corner, not touching signature)
-      if (qrSource) {
-        const qrSize = Math.round(H * 0.115);
-        const qrX = W * 0.835;
-        const qrY = H * 0.615;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 24);
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 24);
-        ctx.drawImage(qrSource, qrX, qrY, qrSize, qrSize);
-        ctx.fillStyle = '#0B1120';
-        ctx.font = `700 ${Math.round(H * 0.011)}px sans-serif`;
-        ctx.fillText('SCAN QR', qrX + qrSize / 2, qrY + qrSize + 11);
-      }
-      ctx.restore();
-
       if (statusEl) {
-        statusEl.innerHTML = bg
-          ? `Verified ID: <strong class="font-mono text-navy">${entry.id}</strong> • Date: ${entry.dateOnly} • Scan QR to verify`
-          : `Add <code class="font-mono text-navy">./certificate-template.png</code> in this folder for full background design.`;
+        statusEl.innerHTML = `Verified ID: <strong class="font-mono text-navy">${escapeHtml(entry.id)}</strong> • Name: <strong>${escapeHtml(entry.name)}</strong> • School: <strong>${escapeHtml(entry.school)}</strong> • Date: ${escapeHtml(entry.dateOnly)}`;
       }
     }
 
@@ -1045,13 +963,14 @@
       document.getElementById('certificate-output').scrollIntoView({ behavior: 'smooth' });
       btn.disabled = false;
       launchConfetti();
-      showToast(`Verified ID ${id} created with QR!`);
+      showToast(`Verified ID ${id} saved!`);
     }
 
     function downloadCertificatePng() {
-      if (!lastCertData) return;
+      const canvas = document.getElementById('cert-template-canvas');
+      if (!lastCertData || !canvas) return showToast('Attach your old certificate canvas to enable PNG download.');
       const a = document.createElement('a');
-      a.href = document.getElementById('cert-template-canvas').toDataURL('image/png');
+      a.href = canvas.toDataURL('image/png');
       a.download = `${lastCertData.id}_CyberSuraksha_Certificate.png`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       showToast('Certificate PNG downloaded!');
@@ -1072,6 +991,7 @@
     }
 
     function resetForNewParticipant() {
+      lessonAutoSaved = false;
       currentModuleIdx = 0; completedModules.clear();
       Object.keys(solvedCheckpoints).forEach(k => delete solvedCheckpoints[k]);
       Object.keys(wrongCheckpoint).forEach(k => delete wrongCheckpoint[k]);
@@ -1249,7 +1169,7 @@
       } else if (type === 'evidence') {
         const logs = getLogs();
         titleEl.textContent = 'Organizer Evidence Panel';
-        subEl.textContent = `${logs.length} individual • ${getBatches().length} batches • ${getTotalTrainedCount()} total trained`;
+        subEl.textContent = `${logs.length} certs • ${getLessonLogs().length} lessons • ${getBatches().length} batches • ${getTotalTrainedCount()} total trained`;
         bodyEl.innerHTML = `
           <div class="flex flex-wrap gap-2 pb-2">
             <button onclick="exportCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Export Individual CSV</button>
@@ -1316,7 +1236,7 @@
       triggerDownload(`CyberSuraksha_Batches.csv`, ['BatchID,School,Class,Teacher,Count,Timestamp', ...rows].join('\n'), 'text/csv');
     }
     function exportBackupJSON() {
-      triggerDownload('CyberSuraksha_Backup.json', JSON.stringify({ logs: getLogs(), batches: getBatches(), workshops: getWorkshops() }, null, 2), 'application/json');
+      triggerDownload('CyberSuraksha_Backup.json', JSON.stringify({ logs: getLogs(), lessons: getLessonLogs(), batches: getBatches(), workshops: getWorkshops() }, null, 2), 'application/json');
     }
     function launchConfetti() {
       const c = document.getElementById('confetti-canvas'); c.classList.remove('hidden');
@@ -1368,6 +1288,7 @@
         return next;
       }),
       saveCertificate: (entry) => setDoc(doc(db, "certificates", entry.id), entry, { merge: true }),
+      saveLessonAttempt: (entry) => setDoc(doc(db, "lesson_attempts", entry.id), entry, { merge: true }),
       saveBatch: (entry) => setDoc(doc(db, "batches", entry.id), entry, { merge: true }),
       saveWorkshop: (entry) => setDoc(doc(db, "workshops", entry.id), entry, { merge: true })
     };
@@ -1376,22 +1297,33 @@
 
     onAuthStateChanged(auth, () => {
       onSnapshot(collection(db, "certificates"), (snap) => {
+        if (snap.metadata.fromCache && snap.empty) return;
         const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (rows.length || snap.metadata.fromCache === false) {
+        if (rows.length) {
           localStorage.setItem("cybersuraksha_evidence_logs_v2", JSON.stringify(rows));
           updateLiveCounters();
         }
       });
-      onSnapshot(collection(db, "batches"), (snap) => {
+      onSnapshot(collection(db, "lesson_attempts"), (snap) => {
+        if (snap.metadata.fromCache && snap.empty) return;
         const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (rows.length || snap.metadata.fromCache === false) {
+        if (rows.length) {
+          localStorage.setItem("cybersuraksha_lesson_completions_v1", JSON.stringify(rows));
+          updateLiveCounters();
+        }
+      });
+      onSnapshot(collection(db, "batches"), (snap) => {
+        if (snap.metadata.fromCache && snap.empty) return;
+        const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (rows.length) {
           localStorage.setItem("cybersuraksha_batch_logs_v2", JSON.stringify(rows));
           renderBatchSection(); updateLiveCounters();
         }
       });
       onSnapshot(collection(db, "workshops"), (snap) => {
+        if (snap.metadata.fromCache && snap.empty) return;
         const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (rows.length || snap.metadata.fromCache === false) {
+        if (rows.length) {
           localStorage.setItem("cybersuraksha_workshops_v2", JSON.stringify(rows));
           renderWorkshopSlider();
         }
