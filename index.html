@@ -338,13 +338,11 @@
         </div>
 
         <div id="certificate-output" class="hidden mt-8 fade-up">
-          <div id="certificate-print-area" class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-2xl">
-            <!-- PURANA WALA CERTIFICATE TEMPLATE YAHAN RHEGA -->
-            <div id="old-certificate-placeholder" class="text-center py-6 px-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50">
-              <p class="text-xs font-extrabold uppercase tracking-wider text-royal mb-2">Purana Certificate Slot</p>
-              <p class="text-sm text-slate-700 font-semibold">Yahan par tumhara <strong>purana wala certificate</strong> hi display hoga — details (Name, School, City, Batch, Date, ID) bilkul waise hi auto-fill hongi.</p>
-              <div id="cert-template-status" class="text-[11px] text-slate-500 mt-3"></div>
-            </div>
+          <div id="certificate-print-area" class="bg-white border border-slate-200 rounded-3xl p-3 sm:p-5 shadow-2xl">
+            <canvas id="cert-template-canvas" width="1536" height="1024" class="w-full h-auto rounded-2xl block bg-slate-100"></canvas>
+            <p id="cert-template-status" class="text-[11px] text-slate-500 mt-2.5 text-center no-print">
+              Using <code class="font-mono text-navy">./certificate-template.png</code>
+            </p>
           </div>
 
           <div class="mt-5 flex flex-wrap gap-2.5 justify-center no-print">
@@ -566,7 +564,7 @@
         navVerify: 'Verify ID', navEvidence: 'Evidence Panel', projectorBtn: 'Projector', startBtn: 'Start Lesson',
         heroBadge: 'Official Guinness World Record Attempt • Bihar, India',
         heroTitle: 'Most Users to Take an Online Internet Safety Lesson in 24 Hours',
-        heroDesc: 'Join our zero-cost, youth-led mission to break the 1,550-user world record (Target: 1,551+ verified completions). Master 4 practical cyber-safety modules, pass 8 progressive checkpoints, log school batches, and share workshop photos/videos live.',
+        heroDesc: 'Join our zero-cost, youth-led mission to break the 1,550-user world record (Target: 1,551+ verified completions). Master 4 practical cyber-safety modules, pass 8 progressive checkpoints (Easy → Medium → Tough → Easy), log school batches, and share workshop photos/videos live.',
         heroCta: 'Begin Free Lesson', heroAddYoursBtn: '+ Add Workshop Photo/Video', heroRulesBtn: 'View GWR Rules',
         trustFree: '100% Free & Student-Led', trustTime: 'Unique QR on Every Certificate', trustCert: 'Instant Verified Certificate',
         timerTitle: '24-Hour Attempt Window', windowActive: 'LIVE WINDOW', windowPaused: 'STANDBY / PAUSED',
@@ -696,6 +694,7 @@
     const SIM_KEY = 'cybersuraksha_sim_answers_v2';
     const TIMER_STATE_KEY = 'cybersuraksha_timer_state_v2';
     const PROGRESS_SESSION_KEY = 'cybersuraksha_lesson_progress_v4';
+    const CERTIFICATE_TEMPLATE_SRC = './certificate-template.png';
 
     let currentLang = 'en';
     let currentModuleIdx = 0;
@@ -703,6 +702,7 @@
     const solvedCheckpoints = {};
     const wrongCheckpoint = {};
     let lastCertData = null;
+    let cachedTemplateImg = null;
     let lessonAutoSaved = false;
     const adminBus = ('BroadcastChannel' in window) ? new BroadcastChannel('cybersuraksha_live_control_v2') : null;
 
@@ -823,7 +823,6 @@
       document.getElementById('progress-badge').textContent = `${pct}%`;
       document.getElementById('checkpoints-total-badge').textContent = `${solvedQ} / ${totalQ} Qs`;
 
-      // Auto-save lesson attempt as soon as all 8 checkpoints are completed
       if (totalQ > 0 && solvedQ === totalQ && !lessonAutoSaved) {
         lessonAutoSaved = true;
         const entry = {
@@ -899,11 +898,98 @@
     function goNextModule() { if (currentModuleIdx < modules.length - 1) { currentModuleIdx++; persistProgress(); renderTabs(); renderModule(); } }
     function unlockCertificate() { const s = document.getElementById('certificate-section'); s.classList.remove('hidden'); s.scrollIntoView({ behavior: 'smooth' }); launchConfetti(); }
 
-    // Purana wala certificate render placeholder (apna old certificate function yahan replace kar sakte ho)
+    // Certificate Canvas Renderer on ./certificate-template.png
+    function loadTemplateImage() {
+      if (cachedTemplateImg) return Promise.resolve(cachedTemplateImg);
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => { cachedTemplateImg = img; resolve(img); };
+        img.onerror = reject;
+        img.src = CERTIFICATE_TEMPLATE_SRC;
+      });
+    }
+
+    function generateQrCanvas(text, size) {
+      return new Promise((resolve) => {
+        const box = document.getElementById('qr-hidden-box');
+        if (!box || typeof QRCode === 'undefined') return resolve(null);
+        box.innerHTML = '';
+        new QRCode(box, {
+          text,
+          width: size,
+          height: size,
+          colorDark: '#0B1120',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        setTimeout(() => {
+          resolve(box.querySelector('canvas') || box.querySelector('img') || null);
+        }, 80);
+      });
+    }
+
     async function renderCertificateCanvas(entry) {
+      const canvas = document.getElementById('cert-template-canvas');
       const statusEl = document.getElementById('cert-template-status');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${encodeURIComponent(entry.id)}`;
+      const qrSource = await generateQrCanvas(verifyUrl, 180);
+      const bg = await loadTemplateImage().catch(() => null);
+
+      const W = bg ? (bg.naturalWidth || 1536) : 1536;
+      const H = bg ? (bg.naturalHeight || 1024) : 1024;
+      canvas.width = W;
+      canvas.height = H;
+
+      ctx.clearRect(0, 0, W, H);
+      if (bg) {
+        ctx.drawImage(bg, 0, 0, W, H);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.save();
+      ctx.fillStyle = '#0B1120';
+      ctx.textBaseline = 'middle';
+
+      // 1. Center rounded box ("This is to certify that")
+      ctx.textAlign = 'center';
+      ctx.font = `800 ${Math.round(H * 0.036)}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.fillText(entry.name, W * 0.50, H * 0.388, W * 0.54);
+
+      // 2. Row boxes: Name | Affiliation | Verification ID | Completion Date & Time
+      const rowY = H * 0.648;
+      ctx.font = `700 ${Math.round(H * 0.017)}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.fillText(entry.name, W * 0.138, rowY, W * 0.16);
+      ctx.fillText(`${entry.school}, ${entry.city}`, W * 0.348, rowY, W * 0.18);
+      ctx.font = `800 ${Math.round(H * 0.017)}px monospace`;
+      ctx.fillText(entry.id, W * 0.564, rowY, W * 0.16);
+      ctx.font = `700 ${Math.round(H * 0.015)}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.fillText(entry.timestamp || entry.dateOnly, W * 0.813, rowY, W * 0.24);
+
+      // 3. "Enter Verification ID:" box
+      ctx.font = `800 ${Math.round(H * 0.017)}px monospace`;
+      ctx.fillText(entry.id, W * 0.296, H * 0.832, W * 0.18);
+
+      // 4. QR Code
+      if (qrSource) {
+        const s = Math.round(H * 0.095);
+        const x = W * 0.885;
+        const y = H * 0.755;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 4, y - 4, s + 8, s + 8);
+        ctx.drawImage(qrSource, x, y, s, s);
+      }
+      ctx.restore();
+
       if (statusEl) {
-        statusEl.innerHTML = `Verified ID: <strong class="font-mono text-navy">${escapeHtml(entry.id)}</strong> • Name: <strong>${escapeHtml(entry.name)}</strong> • School: <strong>${escapeHtml(entry.school)}</strong> • Date: ${escapeHtml(entry.dateOnly)}`;
+        statusEl.innerHTML = bg
+          ? `Rendered on <code class="font-mono text-navy">./certificate-template.png</code> • ID: <strong class="font-mono text-navy">${escapeHtml(entry.id)}</strong>`
+          : `Template load nahi hua — check karo ki repo root mein <code class="font-mono text-navy">certificate-template.png</code> exact naam se hai.`;
       }
     }
 
@@ -968,7 +1054,7 @@
 
     function downloadCertificatePng() {
       const canvas = document.getElementById('cert-template-canvas');
-      if (!lastCertData || !canvas) return showToast('Attach your old certificate canvas to enable PNG download.');
+      if (!lastCertData || !canvas) return showToast('Pehle certificate generate karo.');
       const a = document.createElement('a');
       a.href = canvas.toDataURL('image/png');
       a.download = `${lastCertData.id}_CyberSuraksha_Certificate.png`;
