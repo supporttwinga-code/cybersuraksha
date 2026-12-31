@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CyberSuraksha — Youth-Led Digital Safety Mission | GWR Attempt</title>
+  <title>CyberSuraksha — Youth-Led Digital Safety Mission</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans & Noto Sans Devanagari -->
@@ -187,7 +187,7 @@
           <div class="lg:col-span-7 space-y-6">
             <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-300 shadow-sm">
               <i data-lucide="award" class="w-3.5 h-3.5 text-emerald-400"></i>
-              <span data-i18n="heroBadge">Official Guinness World Record Attempt • Bihar, India</span>
+              <span data-i18n="heroBadge">Youth-Led World Record Attempt (Not Yet Verified) • Bihar, India</span>
             </div>
 
             <h1 class="text-3xl sm:text-4xl lg:text-[3.1rem] font-extrabold leading-[1.12] tracking-tight" data-i18n="heroTitle">
@@ -209,7 +209,7 @@
               </a>
               <button onclick="openDocModal('gwr')" class="inline-flex items-center gap-2 bg-white/5 hover:bg-white/15 border border-white/15 text-blue-200 font-semibold px-4 py-3.5 rounded-xl transition text-sm">
                 <i data-lucide="file-check-2" class="w-4 h-4 text-blue-300"></i>
-                <span data-i18n="heroRulesBtn">View GWR Rules</span>
+                <span data-i18n="heroRulesBtn">View Attempt Guidelines</span>
               </button>
             </div>
 
@@ -247,7 +247,7 @@
 
               <div class="bg-navy/60 border border-white/10 rounded-2xl p-4 space-y-2.5">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="text-slate-300 font-semibold" data-i18n="liveProgressLabel">Verified Completions Progress</span>
+                  <span class="text-slate-300 font-semibold" data-i18n="liveProgressLabel">Lesson Completions (App Count)</span>
                   <span class="font-extrabold text-emerald-300 tabular-nums"><span id="hero-verified-count">0</span> / 1,551</span>
                 </div>
                 <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
@@ -299,7 +299,7 @@
             </div>
             <div>
               <h3 class="text-xl sm:text-2xl font-extrabold text-navy" data-i18n="certUnlockedTitle">Congratulations! 100% Lesson Completed</h3>
-              <p class="text-sm text-slate-600 mt-1" data-i18n="certUnlockedDesc">You passed all 8 progressive checkpoints. Enter your details to generate your certificate with a unique 12-character ID (CS-2026XXXX) and scannable QR code.</p>
+              <p class="text-sm text-slate-600 mt-1" data-i18n="certUnlockedDesc">You passed all 8 progressive checkpoints. Enter your details to generate your certificate with a unique ID (CS-2026XXXX) and scannable QR code.</p>
             </div>
           </div>
 
@@ -456,7 +456,7 @@
           <input id="ws-students" type="number" min="1" value="30" placeholder="Participants Count" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal" />
           <input id="ws-link" type="url" placeholder="YouTube / Drive Video Link (Optional)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal" />
           <div class="sm:col-span-2">
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Upload Photo (auto-compressed) or Short Video (max 12MB)</label>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Upload Photo (auto-compressed) or very short Video (max 650KB; bigger ones: use a link)</label>
             <input id="ws-file" type="file" accept="image/*,video/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:bg-navy file:text-white file:font-bold" />
           </div>
           <textarea id="ws-caption" required placeholder="Short workshop summary (what was taught, student response)..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-royal min-h-[70px]"></textarea>
@@ -511,7 +511,7 @@
     <div class="max-w-6xl mx-auto">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
         <p>© 2026 <strong class="text-slate-300">CyberSuraksha</strong> — Organized by Suryansh Mishra (Bihar, India).</p>
-        <p>100% Free • Local + Firestore Sync • Verified Record Attempt</p>
+        <p>100% Free • Local + Firestore Sync</p>
       </div>
     </div>
   </footer>
@@ -562,14 +562,14 @@
       en: {
         brandSub: 'GWR Attempt • 1,551+', navLesson: 'Lesson', navSim: 'Simulator', navBatch: 'Batch Mode', navWall: 'Workshops',
         navVerify: 'Verify ID', navEvidence: 'Evidence Panel', projectorBtn: 'Projector', startBtn: 'Start Lesson',
-        heroBadge: 'Official Guinness World Record Attempt • Bihar, India',
+        heroBadge: 'Youth-Led World Record Attempt (Not Yet Verified) • Bihar, India',
         heroTitle: 'Most Users to Take an Online Internet Safety Lesson in 24 Hours',
         heroDesc: 'Join our zero-cost, youth-led mission to break the 1,550-user world record (Target: 1,551+ verified completions). Master 4 practical cyber-safety modules, pass 8 progressive checkpoints (Easy → Medium → Tough → Easy), log school batches, and share workshop photos/videos live.',
-        heroCta: 'Begin Free Lesson', heroAddYoursBtn: '+ Add Workshop Photo/Video', heroRulesBtn: 'View GWR Rules',
+        heroCta: 'Begin Free Lesson', heroAddYoursBtn: '+ Add Workshop Photo/Video', heroRulesBtn: 'View Attempt Guidelines',
         trustFree: '100% Free & Student-Led', trustTime: 'Unique QR on Every Certificate', trustCert: 'Instant Verified Certificate',
         timerTitle: '24-Hour Attempt Window', windowActive: 'LIVE WINDOW', windowPaused: 'STANDBY / PAUSED',
         hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds',
-        liveProgressLabel: 'Verified Completions Progress', currentRecord: 'Prev. Record: <strong class="text-white">1,550</strong>',
+        liveProgressLabel: 'Lesson Completions (App Count)', currentRecord: 'Prev. Record: <strong class="text-white">1,550</strong>',
         targetRecord: 'Target: <strong class="text-emerald-300">1,551+</strong>', heroEvidenceBtn: 'Open Organizer Evidence Panel',
         lessonEyebrow: 'Interactive Curriculum', lessonHeader: 'Pre-Approved Safety Lesson',
         simEyebrow: 'Hands-On Practice', simTitle: 'Interactive Scam Simulator (4 Cases)',
@@ -578,7 +578,7 @@
         wallEyebrow: 'Direct Live Community Gallery', wallTitle: 'Workshop Photos & Videos Slider',
         wallDesc: 'Upload workshop photos/videos directly — they appear instantly in the left–right slider without waiting for admin approval!',
         certUnlockedTitle: 'Congratulations! 100% Lesson Completed',
-        certUnlockedDesc: 'You passed all 8 progressive checkpoints. Enter your details to generate your certificate with a unique 12-character ID (CS-2026XXXX) and scannable QR code.',
+        certUnlockedDesc: 'You passed all 8 progressive checkpoints. Enter your details to generate your certificate with a unique ID (CS-2026XXXX) and scannable QR code.',
         fieldName: 'Full Name *', fieldSchool: 'School / Organization *', fieldCity: 'City / State *', fieldContact: 'Batch / Class (Optional)',
         pledgeLabel: '<strong>Cyber Safety Pledge:</strong> I pledge never to share my OTP, UPI PIN, or passwords with anyone, and I will teach at least 1 family member about Helpline <strong>1930</strong>.',
         generateCertBtn: 'Generate Verified Certificate + QR', downloadPngBtn: 'Download PNG', printCertBtn: 'Print / Save as PDF',
@@ -592,14 +592,14 @@
       hi: {
         brandSub: 'GWR प्रयास • 1,551+', navLesson: 'पाठ', navSim: 'सिम्युलेटर', navBatch: 'बैच मोड', navWall: 'वर्कशॉप्स',
         navVerify: 'ID जांचें', navEvidence: 'साक्ष्य पैनल', projectorBtn: 'प्रोजेक्टर', startBtn: 'पाठ शुरू करें',
-        heroBadge: 'आधिकारिक गिनीज वर्ल्ड रिकॉर्ड प्रयास • बिहार, भारत',
+        heroBadge: 'युवा-नेतृत्व वाला वर्ल्ड रिकॉर्ड प्रयास (अभी सत्यापित नहीं) • बिहार, भारत',
         heroTitle: '24 घंटे में ऑनलाइन इंटरनेट सुरक्षा पाठ पूरा करने वाले सर्वाधिक उपयोगकर्ता',
         heroDesc: '1,550 उपयोगकर्ताओं के विश्व रिकॉर्ड को तोड़ने के हमारे निःशुल्क मिशन से जुड़ें। 4 मॉड्यूल और 8 चेकपॉइंट पास करें।',
-        heroCta: 'निःशुल्क पाठ शुरू करें', heroAddYoursBtn: '+ वर्कशॉप फ़ोटो/वीडियो जोड़ें', heroRulesBtn: 'GWR नियम देखें',
+        heroCta: 'निःशुल्क पाठ शुरू करें', heroAddYoursBtn: '+ वर्कशॉप फ़ोटो/वीडियो जोड़ें', heroRulesBtn: 'प्रयास के नियम देखें',
         trustFree: '100% निःशुल्क और छात्र-नेतृत्व', trustTime: 'हर सर्टिफिकेट पर अलग QR कोड', trustCert: 'तुरंत सत्यापित प्रमाण पत्र',
         timerTitle: '24-घंटे की प्रयास अवधि', windowActive: 'लाइव अवधि', windowPaused: 'स्टैंडबाय / रुका हुआ',
         hours: 'घंटे', minutes: 'मिनट', seconds: 'सेकंड',
-        liveProgressLabel: 'सत्यापित पूर्णता प्रगति', currentRecord: 'पिछला रिकॉर्ड: <strong class="text-white">1,550</strong>',
+        liveProgressLabel: 'पाठ पूर्णता (ऐप गणना)', currentRecord: 'पिछला रिकॉर्ड: <strong class="text-white">1,550</strong>',
         targetRecord: 'लक्ष्य: <strong class="text-emerald-300">1,551+</strong>', heroEvidenceBtn: 'आयोजक साक्ष्य पैनल खोलें',
         lessonEyebrow: 'इंटरएक्टिव पाठ्यक्रम', lessonHeader: 'पूर्व-स्वीकृत सुरक्षा पाठ',
         simEyebrow: 'प्रैक्टिकल अभ्यास', simTitle: 'इंटरएक्टिव स्कैम सिम्युलेटर (4 केस)',
@@ -608,7 +608,7 @@
         wallEyebrow: 'डायरेक्ट लाइव गैलरी', wallTitle: 'वर्कशॉप फ़ोटो और वीडियो स्लाइडर',
         wallDesc: 'सीधे फ़ोटो/वीडियो अपलोड करें — बिना किसी एडमिन अप्रूवल के तुरंत स्लाइडर में लाइव दिखेगा!',
         certUnlockedTitle: 'बधाई हो! 100% पाठ सफलतापूर्वक पूर्ण',
-        certUnlockedDesc: 'सभी 8 चेकपॉइंट पास हो गए हैं। 12-अक्षर की यूनिक ID और QR कोड के साथ सर्टिफिकेट बनाएं।',
+        certUnlockedDesc: 'सभी 8 चेकपॉइंट पास हो गए हैं। यूनिक ID और QR कोड के साथ सर्टिफिकेट बनाएं।',
         fieldName: 'पूरा नाम *', fieldSchool: 'स्कूल / संस्था *', fieldCity: 'शहर / राज्य *', fieldContact: 'बैच / कक्षा (वैकल्पिक)',
         pledgeLabel: '<strong>साइबर सुरक्षा शपथ:</strong> मैं कभी किसी को OTP, UPI PIN या पासवर्ड नहीं बताऊंगा और <strong>1930</strong> हेल्पलाइन सिखाऊंगा।',
         generateCertBtn: 'सत्यापित प्रमाण पत्र + QR बनाएं', downloadPngBtn: 'PNG डाउनलोड करें', printCertBtn: 'प्रिंट / PDF सहेजें',
@@ -693,7 +693,10 @@
     const WORKSHOP_KEY = 'cybersuraksha_workshops_v2';
     const SIM_KEY = 'cybersuraksha_sim_answers_v2';
     const TIMER_STATE_KEY = 'cybersuraksha_timer_state_v2';
-    const PROGRESS_SESSION_KEY = 'cybersuraksha_lesson_progress_v4';
+    const PROGRESS_SESSION_KEY = 'cybersuraksha_lesson_progress_v5';
+    // Batch numbers are typed by a teacher and may overlap online users, so they are NOT added to the main counter.
+    const COUNT_BATCHES_IN_TOTAL = false;
+    const MAX_INLINE_MEDIA_CHARS = 900000; // a Firestore document must stay under 1 MiB
     const CERTIFICATE_TEMPLATE_SRC = './certificate-template.png';
 
     let currentLang = 'en';
@@ -704,12 +707,22 @@
     let lastCertData = null;
     let cachedTemplateImg = null;
     let lessonAutoSaved = false;
+    let attemptId = null;
+    let activeVerifyQuery = '';
+    const memoryStore = {}; // used when localStorage is full or blocked
     const adminBus = ('BroadcastChannel' in window) ? new BroadcastChannel('cybersuraksha_live_control_v2') : null;
 
     const getTotalCheckpointsCount = () => modules.reduce((sum, m) => sum + m.checkpoints.length, 0);
     const getSolvedCheckpointsCount = () => modules.reduce((sum, m) => sum + (solvedCheckpoints[m.id]?.size || 0), 0);
-    const readJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } };
-    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const readJson = (k, fb) => {
+      if (k in memoryStore) return JSON.parse(memoryStore[k]);
+      try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; }
+    };
+    const writeJson = (k, v) => {
+      const text = JSON.stringify(v);
+      try { localStorage.setItem(k, text); delete memoryStore[k]; } catch { memoryStore[k] = text; }
+    };
+    const randomCode = (len = 8) => Array.from(crypto.getRandomValues(new Uint8Array(len)), b => '0123456789ABCDEFGHJKMNPQRSTVWXYZ'[b % 32]).join('');
 
     const getLogs = () => readJson(LOG_KEY, []);
     const saveLogs = (logs) => { writeJson(LOG_KEY, logs); updateLiveCounters(); };
@@ -720,12 +733,47 @@
     const getWorkshops = () => readJson(WORKSHOP_KEY, []);
     const saveWorkshops = (ws) => { writeJson(WORKSHOP_KEY, ws); renderWorkshopSlider(); };
 
-    function getTotalTrainedCount() {
-      const indiv = getLogs().length;
-      const lessons = getLessonLogs().length;
-      const batchSum = getBatches().reduce((acc, b) => acc + (Number(b.count) || 0), 0);
-      return indiv + lessons + batchSum;
+    function getIndividualCount() {
+      // One attemptId = one count, whether it appears as a lesson, a certificate, or both.
+      const ids = new Set();
+      let oldLessons = 0, oldCerts = 0; // records made before attemptId existed
+      const oldSeen = new Set();
+      getLessonLogs().forEach(l => {
+        if (l.attemptId) ids.add(l.attemptId);
+        else if (!oldSeen.has(l.id)) { oldSeen.add(l.id); oldLessons++; }
+      });
+      getLogs().forEach(c => {
+        if (c.attemptId) ids.add(c.attemptId);
+        else if (!oldSeen.has(c.id)) { oldSeen.add(c.id); oldCerts++; }
+      });
+      return ids.size + Math.max(oldLessons, oldCerts);
     }
+    const getBatchStudentCount = () => getBatches().reduce((acc, b) => acc + (Number(b.count) || 0), 0);
+    function getTotalTrainedCount() {
+      return getIndividualCount() + (COUNT_BATCHES_IN_TOTAL ? getBatchStudentCount() : 0);
+    }
+
+    // Cloud data wins. Only records still waiting to upload are kept from this device.
+    function applyCloudSnapshot(key, rows) {
+      const cloudIds = new Set(rows.map(r => r.id));
+      const waiting = readJson(key, []).filter(r => r.pending && !cloudIds.has(r.id));
+      writeJson(key, rows.concat(waiting));
+      updateLiveCounters();
+      if (key === BATCH_KEY) renderBatchSection();
+      if (key === WORKSHOP_KEY) renderWorkshopSlider();
+    }
+    async function syncEntry(key, method, entry) {
+      if (!window.cloudSync?.[method]) return false;
+      const { pending, ...data } = entry;
+      try { await window.cloudSync[method](data); } catch { return false; }
+      writeJson(key, readJson(key, []).map(r => r.id === entry.id ? data : r));
+      return true;
+    }
+    function retryPending() {
+      [[LOG_KEY, 'saveCertificate'], [LESSON_LOG_KEY, 'saveLessonAttempt'], [BATCH_KEY, 'saveBatch'], [WORKSHOP_KEY, 'saveWorkshop']]
+        .forEach(([key, method]) => readJson(key, []).filter(r => r.pending).forEach(r => syncEntry(key, method, r)));
+    }
+    window.addEventListener('online', retryPending);
 
     function updateLiveCounters() {
       const count = getTotalTrainedCount();
@@ -738,7 +786,7 @@
     function persistProgress() {
       const cpsObj = {};
       Object.keys(solvedCheckpoints).forEach(k => { cpsObj[k] = Array.from(solvedCheckpoints[k]); });
-      sessionStorage.setItem(PROGRESS_SESSION_KEY, JSON.stringify({ idx: currentModuleIdx, done: Array.from(completedModules), cps: cpsObj, lessonAutoSaved }));
+      sessionStorage.setItem(PROGRESS_SESSION_KEY, JSON.stringify({ idx: currentModuleIdx, done: Array.from(completedModules), cps: cpsObj, lessonAutoSaved, attemptId }));
     }
     function restoreProgress() {
       try {
@@ -748,6 +796,7 @@
           if (raw.cps) Object.keys(raw.cps).forEach(k => { solvedCheckpoints[k] = new Set(raw.cps[k]); });
           if (typeof raw.idx === 'number') currentModuleIdx = raw.idx;
           lessonAutoSaved = !!raw.lessonAutoSaved;
+          attemptId = raw.attemptId || null;
         }
       } catch {}
     }
@@ -825,17 +874,19 @@
 
       if (totalQ > 0 && solvedQ === totalQ && !lessonAutoSaved) {
         lessonAutoSaved = true;
+        attemptId = attemptId || `ATT-${randomCode(12)}`;
         const entry = {
-          id: `LSN-${Date.now().toString(36).toUpperCase()}`,
+          id: attemptId,
+          attemptId,
           timestamp: new Date().toLocaleString('en-IN'),
-          score: `100% (${solvedQ}/${totalQ})`
+          iso: new Date().toISOString(),
+          score: `100% (${solvedQ}/${totalQ})`,
+          pending: true
         };
-        const lessons = getLessonLogs();
+        const lessons = getLessonLogs().filter(l => l.id !== entry.id);
         lessons.push(entry);
         saveLessonLogs(lessons);
-        if (window.cloudSync?.saveLessonAttempt) {
-          window.cloudSync.saveLessonAttempt(entry).catch(() => {});
-        }
+        syncEntry(LESSON_LOG_KEY, 'saveLessonAttempt', entry);
         persistProgress();
         showToast('Lesson attempt saved! Counter updated.');
       }
@@ -899,6 +950,16 @@
     function unlockCertificate() { const s = document.getElementById('certificate-section'); s.classList.remove('hidden'); s.scrollIntoView({ behavior: 'smooth' }); launchConfetti(); }
 
     // Certificate Canvas Renderer on ./certificate-template.png
+    // All positions are fractions of template width/height: [x, y, maxWidth, fontSize]
+    const CERT_LAYOUT = {
+      heading: [0.50, 0.388, 0.54, 0.036],
+      name:    [0.138, 0.648, 0.16, 0.017],
+      school:  [0.348, 0.648, 0.18, 0.017],
+      id:      [0.564, 0.648, 0.16, 0.017],
+      date:    [0.813, 0.648, 0.24, 0.015],
+      verify:  [0.296, 0.832, 0.18, 0.017],
+      qr:      { x: 0.885, y: 0.755, size: 0.095 } // x,y = top-left corner; size is a fraction of height
+    };
     function loadTemplateImage() {
       if (cachedTemplateImg) return Promise.resolve(cachedTemplateImg);
       return new Promise((resolve, reject) => {
@@ -956,35 +1017,37 @@
       ctx.fillStyle = '#0B1120';
       ctx.textBaseline = 'middle';
 
-      // 1. Center rounded box ("This is to certify that")
+      const put = (text, [x, y, maxW, size], weight, family = "'Plus Jakarta Sans', sans-serif") => {
+        ctx.font = `${weight} ${Math.round(H * size)}px ${family}`;
+        ctx.fillText(text, W * x, H * y, W * maxW);
+      };
       ctx.textAlign = 'center';
-      ctx.font = `800 ${Math.round(H * 0.036)}px 'Plus Jakarta Sans', sans-serif`;
-      ctx.fillText(entry.name, W * 0.50, H * 0.388, W * 0.54);
-
-      // 2. Row boxes: Name | Affiliation | Verification ID | Completion Date & Time
-      const rowY = H * 0.648;
-      ctx.font = `700 ${Math.round(H * 0.017)}px 'Plus Jakarta Sans', sans-serif`;
-      ctx.fillText(entry.name, W * 0.138, rowY, W * 0.16);
-      ctx.fillText(`${entry.school}, ${entry.city}`, W * 0.348, rowY, W * 0.18);
-      ctx.font = `800 ${Math.round(H * 0.017)}px monospace`;
-      ctx.fillText(entry.id, W * 0.564, rowY, W * 0.16);
-      ctx.font = `700 ${Math.round(H * 0.015)}px 'Plus Jakarta Sans', sans-serif`;
-      ctx.fillText(entry.timestamp || entry.dateOnly, W * 0.813, rowY, W * 0.24);
-
-      // 3. "Enter Verification ID:" box
-      ctx.font = `800 ${Math.round(H * 0.017)}px monospace`;
-      ctx.fillText(entry.id, W * 0.296, H * 0.832, W * 0.18);
+      put(entry.name, CERT_LAYOUT.heading, 800);
+      put(entry.name, CERT_LAYOUT.name, 700);
+      put(`${entry.school}, ${entry.city}`, CERT_LAYOUT.school, 700);
+      put(entry.id, CERT_LAYOUT.id, 800, 'monospace');
+      put(entry.timestamp || entry.dateOnly, CERT_LAYOUT.date, 700);
+      put(entry.id, CERT_LAYOUT.verify, 800, 'monospace');
 
       // 4. QR Code
       if (qrSource) {
-        const s = Math.round(H * 0.095);
-        const x = W * 0.885;
-        const y = H * 0.755;
+        const s = Math.round(Math.min(H * CERT_LAYOUT.qr.size, W * (0.99 - CERT_LAYOUT.qr.x)));
+        const x = W * CERT_LAYOUT.qr.x;
+        const y = H * CERT_LAYOUT.qr.y;
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(x - 4, y - 4, s + 8, s + 8);
         ctx.drawImage(qrSource, x, y, s, s);
       }
       ctx.restore();
+
+      // Open the site with ?calibrate=1 to see guide lines for each position
+      if (new URLSearchParams(location.search).has('calibrate')) {
+        ctx.strokeStyle = 'red'; ctx.lineWidth = 2;
+        Object.values(CERT_LAYOUT).forEach(p => {
+          if (Array.isArray(p)) ctx.strokeRect(W * (p[0] - p[2] / 2), H * (p[1] - p[3]), W * p[2], H * p[3] * 2);
+          else ctx.strokeRect(W * p.x, H * p.y, H * p.size, H * p.size);
+        });
+      }
 
       if (statusEl) {
         statusEl.innerHTML = bg
@@ -1004,19 +1067,29 @@
       const contact = document.getElementById('input-contact').value.trim();
       if (!name || !school || !city) { btn.disabled = false; return; }
 
+      // One lesson attempt gets exactly one certificate
+      if (!lessonAutoSaved || !attemptId) { btn.disabled = false; return showToast('Pehle lesson poora karo.'); }
+      const existing = getLogs().find(l => l.attemptId === attemptId);
+      if (existing) {
+        await showCertificate(existing);
+        btn.disabled = false;
+        return showToast('Is attempt ka certificate pehle hi ban chuka hai.');
+      }
+
       const now = new Date();
       const dateOnly = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
       const readableTs = now.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
 
-      let serial = getLogs().length + 1;
-      let id = `CS-2026${String(serial).padStart(4, '0')}`;
-
-      if (window.cloudSync?.nextCertificateSerial) {
+      let serial = null, id = `CS-2026-X${randomCode(8)}`; // offline ID cannot collide with the cloud serial
+      if (window.cloudSync?.nextCertificateSerial && navigator.onLine !== false) {
         try {
-          serial = await window.cloudSync.nextCertificateSerial();
+          serial = await Promise.race([
+            window.cloudSync.nextCertificateSerial(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 6000))
+          ]);
           id = `CS-2026${String(serial).padStart(4, '0')}`;
         } catch {
-          showToast('Offline mode: using local serial ID.');
+          showToast('Offline mode: temporary ID diya gaya hai.');
         }
       }
 
@@ -1024,6 +1097,8 @@
       const entry = {
         id,
         serial,
+        attemptId,
+        pending: true,
         name,
         school,
         city,
@@ -1038,18 +1113,20 @@
       logs.push(entry);
       saveLogs(logs);
 
-      if (window.cloudSync?.saveCertificate) {
-        window.cloudSync.saveCertificate(entry).catch(() => showToast('Saved locally; Firestore sync pending.'));
-      }
+      syncEntry(LOG_KEY, 'saveCertificate', entry).then(ok => { if (!ok) showToast('Saved locally; cloud sync pending.'); });
       if (adminBus) adminBus.postMessage({ type: 'LOGS_UPDATED', payload: { count: getTotalTrainedCount() } });
 
+      await showCertificate(entry);
+      btn.disabled = false;
+      launchConfetti();
+      showToast(`ID ${id} saved!`);
+    }
+
+    async function showCertificate(entry) {
       lastCertData = entry;
       await renderCertificateCanvas(entry);
       document.getElementById('certificate-output').classList.remove('hidden');
       document.getElementById('certificate-output').scrollIntoView({ behavior: 'smooth' });
-      btn.disabled = false;
-      launchConfetti();
-      showToast(`Verified ID ${id} saved!`);
     }
 
     function downloadCertificatePng() {
@@ -1077,7 +1154,7 @@
     }
 
     function resetForNewParticipant() {
-      lessonAutoSaved = false;
+      lessonAutoSaved = false; attemptId = null;
       currentModuleIdx = 0; completedModules.clear();
       Object.keys(solvedCheckpoints).forEach(k => delete solvedCheckpoints[k]);
       Object.keys(wrongCheckpoint).forEach(k => delete wrongCheckpoint[k]);
@@ -1119,7 +1196,7 @@
     function logBatchEntry(e) {
       e.preventDefault();
       const batches = getBatches();
-      const id = `BATCH-${String(batches.length + 1).padStart(4, '0')}`;
+      const id = `BATCH-${randomCode(6)}`; // random, so two devices cannot overwrite each other
       const batchEntry = {
         id,
         school: document.getElementById('batch-school').value.trim(),
@@ -1127,17 +1204,18 @@
         teacher: document.getElementById('batch-teacher').value.trim(),
         count: Number(document.getElementById('batch-count').value),
         notes: document.getElementById('batch-notes').value.trim(),
-        timestamp: new Date().toLocaleString('en-IN')
+        timestamp: new Date().toLocaleString('en-IN'),
+        pending: true
       };
       batches.push(batchEntry); saveBatches(batches); e.target.reset();
-      if (window.cloudSync?.saveBatch) window.cloudSync.saveBatch(batchEntry).catch(() => {});
+      syncEntry(BATCH_KEY, 'saveBatch', batchEntry);
       showToast(`Batch saved (${id})`);
     }
 
     function renderBatchSection() {
       const batches = getBatches();
       document.getElementById('batch-table-body').innerHTML = batches.length
-        ? batches.slice().reverse().map(b => `<tr><td class="px-3 py-2 font-mono font-bold text-royal">${b.id}</td><td class="px-3 py-2 font-bold text-navy">${escapeHtml(b.school)}</td><td class="px-3 py-2">${escapeHtml(b.teacher)}</td><td class="px-3 py-2 font-extrabold text-emerald-700">${b.count}</td></tr>`).join('')
+        ? batches.slice().reverse().map(b => `<tr><td class="px-3 py-2 font-mono font-bold text-royal">${escapeHtml(b.id)}</td><td class="px-3 py-2 font-bold text-navy">${escapeHtml(b.school)}</td><td class="px-3 py-2">${escapeHtml(b.teacher)}</td><td class="px-3 py-2 font-extrabold text-emerald-700">${Number(b.count) || 0}</td></tr>`).join('')
         : '<tr><td colspan="4" class="px-4 py-5 text-center text-slate-400">No batches logged yet.</td></tr>';
       const map = new Map();
       batches.forEach(b => map.set(b.school, (map.get(b.school) || 0) + (Number(b.count) || 0)));
@@ -1155,16 +1233,20 @@
           reader.onload = () => {
             img.onload = () => {
               const c = document.createElement('canvas');
-              const s = Math.min(1, 900 / img.width);
-              c.width = img.width * s; c.height = img.height * s;
-              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-              resolve({ mediaType: 'image', mediaData: c.toDataURL('image/jpeg', 0.72) });
+              let s = Math.min(1, 900 / Math.max(img.width, img.height)), data = '';
+              do {
+                c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                data = c.toDataURL('image/jpeg', 0.72);
+                s *= 0.8;
+              } while (data.length > MAX_INLINE_MEDIA_CHARS);
+              resolve({ mediaType: 'image', mediaData: data });
             };
             img.src = reader.result;
           };
           reader.readAsDataURL(file);
         } else if (file.type.startsWith('video/')) {
-          if (file.size > 12 * 1024 * 1024) { showToast('Video > 12MB — use a YouTube/Drive link.'); return resolve({ mediaType: 'none', mediaData: '' }); }
+          if (file.size > 650 * 1024) { showToast('Video 650KB se badi hai — YouTube/Drive link use karo.'); return resolve({ mediaType: 'none', mediaData: '' }); }
           const reader = new FileReader();
           reader.onload = () => resolve({ mediaType: 'video', mediaData: reader.result });
           reader.readAsDataURL(file);
@@ -1186,14 +1268,13 @@
         mediaType: media.mediaType,
         mediaData: media.mediaData,
         status: 'approved',
+        pending: true,
         timestamp: new Date().toLocaleDateString('en-IN')
       };
       ws.push(entry);
       saveWorkshops(ws);
       e.target.reset();
-      if (window.cloudSync?.saveWorkshop) {
-        window.cloudSync.saveWorkshop(entry).catch(() => showToast('Saved locally; Firestore sync pending.'));
-      }
+      syncEntry(WORKSHOP_KEY, 'saveWorkshop', entry).then(ok => { if (!ok) showToast('Saved on this device; cloud sync pending.'); });
       showToast('Uploaded! Your workshop is LIVE in the slider now.');
       document.getElementById('approved-workshops-slider').scrollLeft = 0;
     }
@@ -1212,12 +1293,13 @@
         return;
       }
       slider.innerHTML = all.map(w => {
-        const media = w.mediaType === 'image' && w.mediaData
-          ? `<img src="${w.mediaData}" alt="Workshop" class="w-full h-44 object-cover rounded-xl mt-2 border border-slate-200" />`
-          : (w.mediaType === 'video' && w.mediaData
-            ? `<video src="${w.mediaData}" controls playsinline class="w-full h-44 object-cover rounded-xl mt-2 bg-black"></video>`
+        const src = /^data:(image|video)\/[\w.+-]+;base64,[A-Za-z0-9+\/=]+$/.test(w.mediaData || '') ? w.mediaData : '';
+        const media = w.mediaType === 'image' && src
+          ? `<img src="${src}" alt="Workshop" class="w-full h-44 object-cover rounded-xl mt-2 border border-slate-200" />`
+          : (w.mediaType === 'video' && src
+            ? `<video src="${src}" controls playsinline class="w-full h-44 object-cover rounded-xl mt-2 bg-black"></video>`
             : '');
-        const link = w.videoLink ? `<a href="${escapeHtml(w.videoLink)}" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-royal hover:underline">Watch Video ↗</a>` : '';
+        const link = /^https?:\/\//i.test(w.videoLink || '') ? `<a href="${escapeHtml(w.videoLink)}" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-royal hover:underline">Watch Video ↗</a>` : '';
         return `
           <div class="snap-start shrink-0 w-[290px] sm:w-[320px] border border-slate-200 rounded-2xl p-4 bg-white shadow-sm flex flex-col justify-between">
             <div>
@@ -1226,7 +1308,7 @@
                 <span class="text-[11px] text-slate-400">${escapeHtml(w.timestamp || '')}</span>
               </div>
               <h4 class="font-extrabold text-navy text-sm mt-2 truncate">${escapeHtml(w.school)}</h4>
-              <p class="text-[11px] text-slate-500">By ${escapeHtml(w.author)} • ~${w.students || 0} students</p>
+              <p class="text-[11px] text-slate-500">By ${escapeHtml(w.author)} • ~${Number(w.students) || 0} students</p>
               <p class="text-xs text-slate-700 mt-2 line-clamp-3">${escapeHtml(w.caption)}</p>
               ${media}${link}
             </div>
@@ -1255,7 +1337,7 @@
       } else if (type === 'evidence') {
         const logs = getLogs();
         titleEl.textContent = 'Organizer Evidence Panel';
-        subEl.textContent = `${logs.length} certs • ${getLessonLogs().length} lessons • ${getBatches().length} batches • ${getTotalTrainedCount()} total trained`;
+        subEl.textContent = `${logs.length} certs • ${getLessonLogs().length} lessons • ${getIndividualCount()} unique attempts • ${getBatchStudentCount()} batch students (teacher-reported)`;
         bodyEl.innerHTML = `
           <div class="flex flex-wrap gap-2 pb-2">
             <button onclick="exportCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Export Individual CSV</button>
@@ -1270,7 +1352,7 @@
           </div>
         `;
       } else {
-        titleEl.textContent = 'GWR Attempt Rules';
+        titleEl.textContent = 'Attempt Guidelines';
         subEl.textContent = 'Audit-Ready Record Guidelines';
         bodyEl.innerHTML = `<ul class="list-disc pl-5 space-y-2 text-xs"><li>Reset test entries before starting the official 24-hour window.</li><li>Keep signed school attendance sheets + continuous photos/videos.</li><li>Every certificate includes a unique scannable QR code linked to this site.</li></ul>`;
       }
@@ -1278,15 +1360,27 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function lookupCertId(e, directId = '') {
+    async function lookupCertId(e, directId = '') {
       if (e) e.preventDefault();
       const query = (directId || document.getElementById('verify-id-input').value || '').trim().toUpperCase();
-      const certMatch = getLogs().find(l => String(l.id || '').toUpperCase() === query);
-      const batchMatch = getBatches().find(b => String(b.id || '').toUpperCase() === query);
+      activeVerifyQuery = query;
       const out = document.getElementById('verify-result');
+      let certMatch = getLogs().find(l => String(l.id || '').toUpperCase() === query);
+      let batchMatch = getBatches().find(b => String(b.id || '').toUpperCase() === query);
+      let cloudFailed = false;
+      if (!certMatch && !batchMatch && query && !query.includes('/')) {
+        out.textContent = 'Checking cloud records…';
+        try {
+          for (let i = 0; i < 50 && !window.cloudSync; i++) await new Promise(r => setTimeout(r, 100));
+          const isBatch = query.startsWith('BATCH-');
+          const found = await window.cloudSync.findRecord(isBatch ? 'batches' : 'certificates', query);
+          if (isBatch) batchMatch = found; else certMatch = found;
+        } catch { cloudFailed = true; }
+        if (activeVerifyQuery !== query) return;
+      }
       if (certMatch) {
         out.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-xl p-4 space-y-1">
-          <div class="font-extrabold text-emerald-800 text-sm">✓ Verified Certificate</div>
+          <div class="font-extrabold text-emerald-800 text-sm">${certMatch.pending ? 'Saved on this device only (not yet synced)' : '✓ Certificate record found'}</div>
           <div><strong>Certificate ID:</strong> <span class="font-mono">${escapeHtml(certMatch.id)}</span></div>
           <div><strong>Name:</strong> ${escapeHtml(certMatch.name)}</div>
           <div><strong>School &amp; City:</strong> ${escapeHtml(certMatch.school)}, ${escapeHtml(certMatch.city)}</div>
@@ -1295,13 +1389,13 @@
         </div>`;
       } else if (batchMatch) {
         out.innerHTML = `<div class="bg-blue-50 border border-blue-200 text-blue-950 rounded-xl p-4 space-y-1">
-          <div class="font-extrabold text-blue-800 text-sm">✓ Verified Batch Entry</div>
+          <div class="font-extrabold text-blue-800 text-sm">${batchMatch.pending ? 'Saved on this device only (not yet synced)' : '✓ Batch entry found (teacher-reported)'}</div>
           <div><strong>Batch ID:</strong> <span class="font-mono">${escapeHtml(batchMatch.id)}</span></div>
           <div><strong>School:</strong> ${escapeHtml(batchMatch.school)}</div>
-          <div><strong>Teacher:</strong> ${escapeHtml(batchMatch.teacher)} • <strong>Trained:</strong> ${batchMatch.count}</div>
+          <div><strong>Teacher:</strong> ${escapeHtml(batchMatch.teacher)} • <strong>Trained:</strong> ${Number(batchMatch.count) || 0}</div>
         </div>`;
       } else {
-        out.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 font-semibold">No record found for <code>${escapeHtml(query)}</code>.</div>`;
+        out.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 font-semibold">${cloudFailed ? 'Could not reach cloud records. Check internet and try again for' : 'No record found for'} <code>${escapeHtml(query)}</code>.</div>`;
       }
     }
 
@@ -1313,12 +1407,12 @@
     }
     function exportCSV() {
       const logs = getLogs(); if (!logs.length) return showToast('No records.');
-      const rows = logs.map(l => [l.id, l.name, l.school, l.city, l.contact, l.dateOnly || l.timestamp, l.score].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
-      triggerDownload(`CyberSuraksha_Certificates.csv`, ['ID,Name,School,City,Batch,Date,Score', ...rows].join('\n'), 'text/csv');
+      const rows = logs.map(l => [l.id, l.name, l.school, l.city, l.contact, l.dateOnly || l.timestamp, l.score, l.attemptId, l.iso].map(v => `"${String(v || '').replace(/^[=+\-@](?=.)/, "'$&").replace(/"/g, '""')}"`).join(','));
+      triggerDownload(`CyberSuraksha_Certificates.csv`, ['ID,Name,School,City,Batch,Date,Score,AttemptID,ISOTime', ...rows].join('\n'), 'text/csv');
     }
     function exportBatchCSV() {
       const batches = getBatches(); if (!batches.length) return showToast('No batches.');
-      const rows = batches.map(b => [b.id, b.school, b.className, b.teacher, b.count, b.timestamp].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      const rows = batches.map(b => [b.id, b.school, b.className, b.teacher, b.count, b.timestamp].map(v => `"${String(v || '').replace(/^[=+\-@](?=.)/, "'$&").replace(/"/g, '""')}"`).join(','));
       triggerDownload(`CyberSuraksha_Batches.csv`, ['BatchID,School,Class,Teacher,Count,Timestamp', ...rows].join('\n'), 'text/csv');
     }
     function exportBackupJSON() {
@@ -1349,7 +1443,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, getDocFromServer, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCxkYqN4XejLKJPjdt5J9UTWnyQmg_0ozI",
@@ -1373,6 +1467,11 @@
         tx.set(ref, { count: next }, { merge: true });
         return next;
       }),
+      findRecord: async (name, id) => {
+        await auth.authStateReady();
+        const snap = await getDocFromServer(doc(db, name, id));
+        return snap.exists() ? { ...snap.data(), id: snap.id } : null;
+      },
       saveCertificate: (entry) => setDoc(doc(db, "certificates", entry.id), entry, { merge: true }),
       saveLessonAttempt: (entry) => setDoc(doc(db, "lesson_attempts", entry.id), entry, { merge: true }),
       saveBatch: (entry) => setDoc(doc(db, "batches", entry.id), entry, { merge: true }),
@@ -1381,39 +1480,16 @@
 
     signInAnonymously(auth).catch(() => {});
 
-    onAuthStateChanged(auth, () => {
-      onSnapshot(collection(db, "certificates"), (snap) => {
-        if (snap.metadata.fromCache && snap.empty) return;
-        const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (rows.length) {
-          localStorage.setItem("cybersuraksha_evidence_logs_v2", JSON.stringify(rows));
-          updateLiveCounters();
-        }
-      });
-      onSnapshot(collection(db, "lesson_attempts"), (snap) => {
-        if (snap.metadata.fromCache && snap.empty) return;
-        const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (rows.length) {
-          localStorage.setItem("cybersuraksha_lesson_completions_v1", JSON.stringify(rows));
-          updateLiveCounters();
-        }
-      });
-      onSnapshot(collection(db, "batches"), (snap) => {
-        if (snap.metadata.fromCache && snap.empty) return;
-        const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (rows.length) {
-          localStorage.setItem("cybersuraksha_batch_logs_v2", JSON.stringify(rows));
-          renderBatchSection(); updateLiveCounters();
-        }
-      });
-      onSnapshot(collection(db, "workshops"), (snap) => {
-        if (snap.metadata.fromCache && snap.empty) return;
-        const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (rows.length) {
-          localStorage.setItem("cybersuraksha_workshops_v2", JSON.stringify(rows));
-          renderWorkshopSlider();
-        }
-      });
+    let listening = false;
+    onAuthStateChanged(auth, (user) => {
+      if (!user || listening) return; // attach listeners only once
+      listening = true;
+      [["certificates", LOG_KEY], ["lesson_attempts", LESSON_LOG_KEY], ["batches", BATCH_KEY], ["workshops", WORKSHOP_KEY]]
+        .forEach(([name, key]) => onSnapshot(collection(db, name), { includeMetadataChanges: true }, (snap) => {
+          if (snap.metadata.fromCache) return; // never treat partial or stale cache as the truth
+          applyCloudSnapshot(key, snap.docs.map(d => ({ ...d.data(), id: d.id })));
+        }, (err) => console.warn('Sync failed for', name, err.code)));
+      retryPending();
     });
   </script>
 </body>
