@@ -15,6 +15,8 @@
   <!-- QRCode.js for Per-Certificate Unique QR -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -117,13 +119,36 @@
         border-radius: 0 !important;
       }
       .no-print { display: none !important; }
+
+      body.printing-report > *:not(#report-print) { display: none !important; }
+      body.printing-report { padding: 0 !important; display: block !important; background: #fff !important; }
+      body.printing-report #report-print, body.printing-report #report-print * {
+        visibility: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      body.printing-report #report-print { display: block !important; }
     }
+    @page { margin: 10mm; }
+    #report-print { display: none; font-size: 10px; color: #0f172a; }
+    #report-print .rp-head { background: linear-gradient(120deg,#0B1120,#1E1B4B 60%,#2563EB); color: #fff; padding: 18px; border-radius: 10px; border-bottom: 5px solid #10B981; }
+    #report-print .rp-head h1 { font-size: 22px; font-weight: 800; }
+    #report-print .rp-cards { display: flex; gap: 8px; margin: 10px 0; }
+    #report-print .rp-card { flex: 1; border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 8px; padding: 8px; }
+    #report-print .rp-card b { display: block; font-size: 18px; color: #2563EB; }
+    #report-print h2 { font-size: 13px; font-weight: 800; margin: 12px 0 6px; color: #1E1B4B; }
+    #report-print table { width: 100%; border-collapse: collapse; }
+    #report-print th { background: #1E1B4B; color: #fff; text-align: left; padding: 5px; }
+    #report-print td { padding: 4px 5px; border-bottom: 1px solid #e2e8f0; word-break: break-word; }
+    #report-print tbody tr:nth-child(even) td { background: #f0fdf4; }
+    #report-print td:first-child { font-weight: 800; color: #2563EB; }
+    #report-print tr { break-inside: avoid; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-0 selection:bg-royal/20 selection:text-navy">
 
   <!-- Hidden QR Helper Container -->
   <div id="qr-hidden-box" class="hidden"></div>
+
+  <div id="report-print"></div>
 
   <!-- Confetti Canvas -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[100] hidden"></canvas>
@@ -247,7 +272,7 @@
 
               <div class="bg-navy/60 border border-white/10 rounded-2xl p-4 space-y-2.5">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="text-slate-300 font-semibold" data-i18n="liveProgressLabel">Lesson Completions (App Count)</span>
+                  <span class="text-slate-300 font-semibold" data-i18n="liveProgressLabel">App Count (Online + Batch)</span>
                   <span class="font-extrabold text-emerald-300 tabular-nums"><span id="hero-verified-count">0</span> / 1,551</span>
                 </div>
                 <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
@@ -350,7 +375,7 @@
               <i data-lucide="image-down" class="w-4 h-4"></i>
               <span data-i18n="downloadPngBtn">Download PNG</span>
             </button>
-            <button onclick="window.print()" class="bg-navy hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+            <button onclick="document.body.classList.remove('printing-report'); window.print()" class="bg-navy hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center gap-2">
               <i data-lucide="printer" class="w-4 h-4"></i>
               <span data-i18n="printCertBtn">Print / Save as PDF</span>
             </button>
@@ -569,7 +594,7 @@
         trustFree: '100% Free & Student-Led', trustTime: 'Unique QR on Every Certificate', trustCert: 'Instant Verified Certificate',
         timerTitle: '24-Hour Attempt Window', windowActive: 'LIVE WINDOW', windowPaused: 'STANDBY / PAUSED',
         hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds',
-        liveProgressLabel: 'Lesson Completions (App Count)', currentRecord: 'Prev. Record: <strong class="text-white">1,550</strong>',
+        liveProgressLabel: 'App Count (Online + Batch)', currentRecord: 'Prev. Record: <strong class="text-white">1,550</strong>',
         targetRecord: 'Target: <strong class="text-emerald-300">1,551+</strong>', heroEvidenceBtn: 'Open Organizer Evidence Panel',
         lessonEyebrow: 'Interactive Curriculum', lessonHeader: 'Pre-Approved Safety Lesson',
         simEyebrow: 'Hands-On Practice', simTitle: 'Interactive Scam Simulator (4 Cases)',
@@ -599,7 +624,7 @@
         trustFree: '100% निःशुल्क और छात्र-नेतृत्व', trustTime: 'हर सर्टिफिकेट पर अलग QR कोड', trustCert: 'तुरंत सत्यापित प्रमाण पत्र',
         timerTitle: '24-घंटे की प्रयास अवधि', windowActive: 'लाइव अवधि', windowPaused: 'स्टैंडबाय / रुका हुआ',
         hours: 'घंटे', minutes: 'मिनट', seconds: 'सेकंड',
-        liveProgressLabel: 'पाठ पूर्णता (ऐप गणना)', currentRecord: 'पिछला रिकॉर्ड: <strong class="text-white">1,550</strong>',
+        liveProgressLabel: 'ऐप गणना (ऑनलाइन + बैच)', currentRecord: 'पिछला रिकॉर्ड: <strong class="text-white">1,550</strong>',
         targetRecord: 'लक्ष्य: <strong class="text-emerald-300">1,551+</strong>', heroEvidenceBtn: 'आयोजक साक्ष्य पैनल खोलें',
         lessonEyebrow: 'इंटरएक्टिव पाठ्यक्रम', lessonHeader: 'पूर्व-स्वीकृत सुरक्षा पाठ',
         simEyebrow: 'प्रैक्टिकल अभ्यास', simTitle: 'इंटरएक्टिव स्कैम सिम्युलेटर (4 केस)',
@@ -694,8 +719,8 @@
     const SIM_KEY = 'cybersuraksha_sim_answers_v2';
     const TIMER_STATE_KEY = 'cybersuraksha_timer_state_v2';
     const PROGRESS_SESSION_KEY = 'cybersuraksha_lesson_progress_v5';
-    // Batch numbers are typed by a teacher and may overlap online users, so they are NOT added to the main counter.
-    const COUNT_BATCHES_IN_TOTAL = false;
+    // Batch numbers are typed by a teacher and may overlap online users, so they are not verified record completions.
+    const COUNT_BATCHES_IN_TOTAL = true;
     const MAX_INLINE_MEDIA_CHARS = 900000; // a Firestore document must stay under 1 MiB
     const CERTIFICATE_TEMPLATE_SRC = './certificate-template.png';
 
@@ -1335,21 +1360,31 @@
         `;
         if (prefillId) setTimeout(() => lookupCertId(null, prefillId), 80);
       } else if (type === 'evidence') {
-        const logs = getLogs();
+        const people = getParticipantRows(), batches = getBatchRows();
         titleEl.textContent = 'Organizer Evidence Panel';
-        subEl.textContent = `${logs.length} certs • ${getLessonLogs().length} lessons • ${getIndividualCount()} unique attempts • ${getBatchStudentCount()} batch students (teacher-reported)`;
+        subEl.textContent = `${people.length} unique attempts • ${getBatchStudentCount()} batch students (teacher-reported)`;
+        const stat = (label, value, cls) => `<div class="rounded-xl p-3 text-white ${cls}"><div class="text-xl font-extrabold tabular-nums">${value}</div><div class="text-[10px] font-bold uppercase">${label}</div></div>`;
+        const table = (cols, rows) => `<div class="overflow-auto max-h-80 border border-slate-200 rounded-xl"><table class="w-full text-left text-xs whitespace-nowrap">
+          <thead class="bg-indigoDeep text-white sticky top-0"><tr>${cols.map(c => `<th class="px-3 py-2">${c}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r => `<tr class="border-b even:bg-emerald-50">${r.map((v, i) => `<td class="px-3 py-2 ${i === 0 ? 'font-extrabold text-royal' : ''}">${escapeHtml(v)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="p-4 text-center text-slate-400">No entries yet.</td></tr>`}</tbody>
+        </table></div>`;
         bodyEl.innerHTML = `
-          <div class="flex flex-wrap gap-2 pb-2">
-            <button onclick="exportCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Export Individual CSV</button>
-            <button onclick="exportBatchCSV()" class="bg-royal text-white text-xs font-bold px-3 py-2 rounded-lg">Export Batch CSV</button>
+          <div class="grid grid-cols-3 gap-2">
+            ${stat('Attempts', people.length, 'bg-royal')}
+            ${stat('Certificates', getLogs().length, 'bg-emerald-600')}
+            ${stat('Batch students', getBatchStudentCount(), 'bg-indigoDeep')}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportPDF()" class="bg-navy text-white text-xs font-bold px-3 py-2 rounded-lg">Premium PDF</button>
+            <button onclick="exportExcel()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Colour Excel</button>
+            <button onclick="exportCSV()" class="bg-royal text-white text-xs font-bold px-3 py-2 rounded-lg">Participants CSV</button>
+            <button onclick="exportBatchCSV()" class="bg-royal text-white text-xs font-bold px-3 py-2 rounded-lg">Batch CSV</button>
             <button onclick="exportBackupJSON()" class="bg-slate-200 text-navy text-xs font-bold px-3 py-2 rounded-lg">Backup JSON</button>
           </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 font-bold border-b"><tr><th class="px-3 py-2">Date</th><th class="px-3 py-2">Name</th><th class="px-3 py-2">School</th><th class="px-3 py-2">ID</th></tr></thead>
-              <tbody>${logs.slice().reverse().map(l => `<tr class="border-b"><td class="px-3 py-2">${escapeHtml(l.dateOnly || l.timestamp)}</td><td class="px-3 py-2 font-bold">${escapeHtml(l.name)}</td><td class="px-3 py-2">${escapeHtml(l.school)}</td><td class="px-3 py-2 font-mono font-bold text-royal">${escapeHtml(l.id)}</td></tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">No entries yet.</td></tr>'}</tbody>
-            </table>
-          </div>
+          <h4 class="font-extrabold text-navy">Participants</h4>
+          ${table(PERSON_COLS, people.map(personCells))}
+          <h4 class="font-extrabold text-navy">School Batches (teacher-reported)</h4>
+          ${table(BATCH_COLS, batches.map(batchCells))}
         `;
       } else {
         titleEl.textContent = 'Attempt Guidelines';
@@ -1405,19 +1440,98 @@
       a.href = URL.createObjectURL(new Blob([content], { type }));
       a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a);
     }
+    const PERSON_COLS = ['S.No', 'Name', 'School', 'City', 'Class / Batch', 'Certificate ID', 'Completed', 'Score', 'Attempt ID', 'Sync'];
+    const BATCH_COLS = ['S.No', 'Batch ID', 'School', 'Class', 'Teacher', 'Students', 'Notes', 'Saved At'];
+    const personCells = r => [r.sNo, r.name, r.school, r.city, r.batch, r.certificateId, r.completedAt, r.score, r.attemptId, r.sync];
+    const batchCells = b => [b.sNo, b.id, b.school, b.className, b.teacher, b.count, b.notes, b.timestamp];
+    const getBatchRows = () => getBatches()
+      .slice().sort((a, b) => String(a.id).localeCompare(String(b.id)))
+      .map((b, i) => ({ ...b, sNo: i + 1 }));
+
+    // One row per attempt: the same rule as the counter
+    function getParticipantRows() {
+      const lessons = getLessonLogs(), certs = getLogs();
+      const byId = new Map();
+      lessons.filter(l => l.attemptId).forEach(l => byId.set(l.attemptId, { lesson: l }));
+      certs.filter(c => c.attemptId).forEach(c => byId.set(c.attemptId, { ...byId.get(c.attemptId), cert: c }));
+      const oldCerts = certs.filter(c => !c.attemptId), oldLessons = lessons.filter(l => !l.attemptId);
+      const list = [...byId.values(), ...oldCerts.map(cert => ({ cert })),
+        ...oldLessons.slice(0, Math.max(0, oldLessons.length - oldCerts.length)).map(lesson => ({ lesson }))];
+      const time = x => x.lesson?.iso || x.cert?.iso || '';
+      return list.sort((a, b) => time(a).localeCompare(time(b))).map(({ lesson, cert }, i) => ({
+        sNo: i + 1,
+        name: cert?.name || '(certificate not generated)',
+        school: cert?.school || '-',
+        city: cert?.city || '-',
+        batch: cert?.contact || '-',
+        certificateId: cert?.id || '-',
+        completedAt: lesson?.timestamp || cert?.timestamp || '-',
+        score: lesson?.score || cert?.score || '-',
+        attemptId: lesson?.attemptId || cert?.attemptId || lesson?.id || '-',
+        sync: lesson?.pending || cert?.pending ? 'Not synced' : 'Synced'
+      }));
+    }
+
+    const csvLine = cells => cells.map(v => `"${String(v ?? '').replace(/^[=+\-@](?=.)/, "'$&").replace(/"/g, '""')}"`).join(',');
+    const downloadCsv = (name, cols, rows) => triggerDownload(name, '\uFEFF' + [cols, ...rows].map(csvLine).join('\r\n'), 'text/csv;charset=utf-8');
     function exportCSV() {
-      const logs = getLogs(); if (!logs.length) return showToast('No records.');
-      const rows = logs.map(l => [l.id, l.name, l.school, l.city, l.contact, l.dateOnly || l.timestamp, l.score, l.attemptId, l.iso].map(v => `"${String(v || '').replace(/^[=+\-@](?=.)/, "'$&").replace(/"/g, '""')}"`).join(','));
-      triggerDownload(`CyberSuraksha_Certificates.csv`, ['ID,Name,School,City,Batch,Date,Score,AttemptID,ISOTime', ...rows].join('\n'), 'text/csv');
+      const rows = getParticipantRows(); if (!rows.length) return showToast('No records.');
+      downloadCsv('CyberSuraksha_Participants.csv', PERSON_COLS, rows.map(personCells));
     }
     function exportBatchCSV() {
-      const batches = getBatches(); if (!batches.length) return showToast('No batches.');
-      const rows = batches.map(b => [b.id, b.school, b.className, b.teacher, b.count, b.timestamp].map(v => `"${String(v || '').replace(/^[=+\-@](?=.)/, "'$&").replace(/"/g, '""')}"`).join(','));
-      triggerDownload(`CyberSuraksha_Batches.csv`, ['BatchID,School,Class,Teacher,Count,Timestamp', ...rows].join('\n'), 'text/csv');
+      const rows = getBatchRows(); if (!rows.length) return showToast('No batches.');
+      downloadCsv('CyberSuraksha_Batches.csv', BATCH_COLS, rows.map(batchCells));
     }
     function exportBackupJSON() {
-      triggerDownload('CyberSuraksha_Backup.json', JSON.stringify({ logs: getLogs(), lessons: getLessonLogs(), batches: getBatches(), workshops: getWorkshops() }, null, 2), 'application/json');
+      const number = list => list.map((x, i) => ({ sNo: i + 1, ...x }));
+      triggerDownload('CyberSuraksha_Backup.json', JSON.stringify({
+        project: 'CyberSuraksha',
+        exportedAt: new Date().toISOString(),
+        summary: { uniqueAttempts: getIndividualCount(), certificates: getLogs().length, batchStudentsTeacherReported: getBatchStudentCount() },
+        participants: getParticipantRows(),
+        batches: getBatchRows(),
+        logs: number(getLogs()), lessons: number(getLessonLogs()), workshops: number(getWorkshops())
+      }, null, 2), 'application/json');
     }
+
+    async function exportExcel() {
+      if (!window.ExcelJS) return showToast('Excel library load nahi hui. Internet check karo.');
+      const wb = new ExcelJS.Workbook();
+      const fill = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+      const addSheet = (name, cols, rows, widths) => {
+        const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 2 }] });
+        ws.columns = widths.map(width => ({ width }));
+        ws.addRow([`CyberSuraksha — ${name}`]);
+        ws.mergeCells(1, 1, 1, cols.length);
+        Object.assign(ws.getCell('A1'), { font: { bold: true, size: 16, color: { argb: 'FFFFFFFF' } }, fill: fill('FF0B1120') });
+        ws.getRow(1).height = 28;
+        ws.addRow(cols).eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('FF2563EB'); });
+        rows.forEach((r, i) => ws.addRow(r).eachCell({ includeEmpty: true }, (c, n) => {
+          if (i % 2) c.fill = fill('FFECFDF5');
+          if (n === 1) c.font = { bold: true, color: { argb: 'FF2563EB' } };
+          c.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+        }));
+      };
+      addSheet('Participants', PERSON_COLS, getParticipantRows().map(personCells), [7, 24, 28, 18, 16, 20, 24, 24, 20, 12]);
+      addSheet('School Batches', BATCH_COLS, getBatchRows().map(batchCells), [7, 16, 30, 12, 22, 10, 30, 22]);
+      triggerDownload('CyberSuraksha_Evidence.xlsx', await wb.xlsx.writeBuffer(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+
+    function exportPDF() {
+      const people = getParticipantRows(), batches = getBatchRows();
+      const table = (cols, rows) => `<table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}">No entries.</td></tr>`}</tbody></table>`;
+      const card = (label, value) => `<div class="rp-card"><b>${value}</b>${label}</div>`;
+      document.getElementById('report-print').innerHTML = `
+        <div class="rp-head"><h1>CyberSuraksha</h1><div>Youth-Led Digital Safety Mission • Evidence Report • Organizer: Suryansh Mishra (Bihar, India)</div><div>Generated: ${new Date().toLocaleString('en-IN')}</div></div>
+        <div class="rp-cards">${card('Unique attempts', people.length)}${card('Certificates', getLogs().length)}${card('Batch students (teacher-reported)', getBatchStudentCount())}</div>
+        <h2>Participants</h2>${table(PERSON_COLS, people.map(personCells))}
+        <h2>School Batches (teacher-reported)</h2>${table(BATCH_COLS, batches.map(batchCells))}
+        <p>App records only. Not verified by Guinness World Records.</p>`;
+      document.body.classList.add('printing-report');
+      window.addEventListener('afterprint', () => document.body.classList.remove('printing-report'), { once: true });
+      window.print();
+    }
+
     function launchConfetti() {
       const c = document.getElementById('confetti-canvas'); c.classList.remove('hidden');
       const ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight;
@@ -1428,69 +1542,4 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       restoreProgress(); initTimer(); updateLiveCounters(); updateLessonProgress();
-      renderTabs(); renderModule(); renderSimulator(); renderBatchSection(); renderWorkshopSlider();
-      if (window.lucide) lucide.createIcons();
-
-      const params = new URLSearchParams(window.location.search);
-      const verifyParam = params.get('verify');
-      if (verifyParam) {
-        setTimeout(() => openDocModal('verify', verifyParam), 350);
-      }
-    });
-  </script>
-
-  <!-- Firebase Firestore Live Sync + Atomic Serial Counter -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, getDocFromServer, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCxkYqN4XejLKJPjdt5J9UTWnyQmg_0ozI",
-      authDomain: "cybersuraksha-85c49.firebaseapp.com",
-      projectId: "cybersuraksha-85c49",
-      storageBucket: "cybersuraksha-85c49.firebasestorage.app",
-      messagingSenderId: "513547889212",
-      appId: "1:513547889212:web:3615d98af9e45d542b3139",
-      measurementId: "G-FJ3B3VQ72T"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    window.cloudSync = {
-      nextCertificateSerial: () => runTransaction(db, async (tx) => {
-        const ref = doc(db, "counters", "certificates");
-        const snap = await tx.get(ref);
-        const next = (snap.exists() ? (snap.data().count || 0) : 0) + 1;
-        tx.set(ref, { count: next }, { merge: true });
-        return next;
-      }),
-      findRecord: async (name, id) => {
-        await auth.authStateReady();
-        const snap = await getDocFromServer(doc(db, name, id));
-        return snap.exists() ? { ...snap.data(), id: snap.id } : null;
-      },
-      saveCertificate: (entry) => setDoc(doc(db, "certificates", entry.id), entry, { merge: true }),
-      saveLessonAttempt: (entry) => setDoc(doc(db, "lesson_attempts", entry.id), entry, { merge: true }),
-      saveBatch: (entry) => setDoc(doc(db, "batches", entry.id), entry, { merge: true }),
-      saveWorkshop: (entry) => setDoc(doc(db, "workshops", entry.id), entry, { merge: true })
-    };
-
-    signInAnonymously(auth).catch(() => {});
-
-    let listening = false;
-    onAuthStateChanged(auth, (user) => {
-      if (!user || listening) return; // attach listeners only once
-      listening = true;
-      [["certificates", LOG_KEY], ["lesson_attempts", LESSON_LOG_KEY], ["batches", BATCH_KEY], ["workshops", WORKSHOP_KEY]]
-        .forEach(([name, key]) => onSnapshot(collection(db, name), { includeMetadataChanges: true }, (snap) => {
-          if (snap.metadata.fromCache) return; // never treat partial or stale cache as the truth
-          applyCloudSnapshot(key, snap.docs.map(d => ({ ...d.data(), id: d.id })));
-        }, (err) => console.warn('Sync failed for', name, err.code)));
-      retryPending();
-    });
-  </script>
-</body>
-</html>
+      renderTabs(); renderModule(); renderSimulator(); renderBatchSection(); renderWor
